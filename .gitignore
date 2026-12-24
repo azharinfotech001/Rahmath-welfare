@@ -1,12 +1,18 @@
 # Secrets: only .env.example is committed
-.env
-.env*.local
+.env*
 !.env.example
 
 # Machine-local Claude Code / ECC state
 .claude/settings.local.json
 .claude/ecc/
 
-# Dependencies and OS files
+# Dependencies, build and test output, OS files
 node_modules/
+.turbo/
+.next/
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
 .DS_Store

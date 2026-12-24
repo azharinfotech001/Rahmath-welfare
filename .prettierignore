@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.claude/
+docs/SPEC.md
+**/.next/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/*.md
