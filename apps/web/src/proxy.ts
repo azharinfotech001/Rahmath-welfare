@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getEnvironment } from './env.ts'
 import { routing } from './i18n/routing.ts'
 import { isKnownPath } from './site/routes.ts'
-import { buildContentSecurityPolicy, createNonce } from './security/csp.ts'
+import { buildContentSecurityPolicy, createNonce } from '@rahmath/shared/security'
 
 const handleI18nRouting = createMiddleware(routing)
 

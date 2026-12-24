@@ -10,7 +10,8 @@
     "./validation": "./src/validation/index.ts",
     "./dates": "./src/dates/index.ts",
     "./design": "./src/design/index.ts",
-    "./database": "./src/database/index.ts"
+    "./database": "./src/database/index.ts",
+    "./security": "./src/security/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
