@@ -42,4 +42,16 @@ describe('theme.css', () => {
     expect(css).toMatch(/:lang\(ur\)/)
     expect(css).toMatch(/:lang\(te\)/)
   })
+
+  test('gives text in another script its own font, such as language names in the switcher', () => {
+    expect(css).toMatch(/\[lang\|='ur'\][^{]*\{[^}]*--font-noto-naskh-arabic/)
+    expect(css).toMatch(/\[lang\|='te'\][^{]*\{[^}]*--font-noto-sans-telugu/)
+  })
+
+  test('keeps buttons visible when hovered on the navy surface', () => {
+    expect(css).toMatch(
+      /\.surface-dark \.btn-primary:hover\s*\{[^}]*background-color: var\(--color-off-white\)/,
+    )
+    expect(css).toMatch(/\.surface-dark \.btn-secondary:hover\s*\{/)
+  })
 })

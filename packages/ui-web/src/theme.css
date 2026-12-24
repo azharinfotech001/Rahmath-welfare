@@ -51,6 +51,15 @@
   --rw-leading-heading: 2.1;
 }
 
+/* Text in another script inside a page, such as the language names in the switcher. */
+[lang|='ur']:not(:root) {
+  font-family: var(--font-noto-naskh-arabic), system-ui, sans-serif;
+}
+
+[lang|='te']:not(:root) {
+  font-family: var(--font-noto-sans-telugu), system-ui, sans-serif;
+}
+
 :root:lang(te) {
   --rw-font-body: var(--font-noto-sans-telugu);
   --rw-font-heading: var(--font-noto-sans-telugu);
@@ -171,6 +180,17 @@
     background-color: transparent;
     border-color: var(--color-gold);
     color: var(--color-gold);
+  }
+
+  /* On navy, hover inverts to off-white so the button never blends into the surface. */
+  .surface-dark .btn-primary:hover {
+    background-color: var(--color-off-white);
+    color: var(--color-navy);
+  }
+
+  .surface-dark .btn-secondary:hover {
+    background-color: var(--color-gold);
+    color: var(--color-navy);
   }
 
   /* The signature detail: unconfirmed facts are labelled, never invented. */
