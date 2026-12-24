@@ -32,6 +32,7 @@ Decisions the software cannot make on its own. Each one names who should answer 
 | A3 | How are loan waivers and write-offs accounted for, and who may approve them? | Waived principal must be recorded honestly. | No waivers. | Phase 8 |
 | A4 | Confirm the financial year (April–March assumed) and the period-close procedure. | Closed periods cannot receive postings. | April–March; no periods closed. | Phase 5 |
 | A5 | Are there existing contribution or loan records (paper or Excel) to import as opening balances? Who signs them off? | Members must see correct history from day one. | No import; ledger starts empty. | Go-live |
+| A6 | Beyond depositing collected cash in the bank (entry kind `cash_deposit`), are there other money movements to record: refunds to members, or cash handed from one collector to another? | Each needs its own entry kind and approval rule. | Not supported; only the kinds in ADR-0003. | Phase 5 |
 
 ## Society policy
 
