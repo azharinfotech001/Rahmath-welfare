@@ -1,0 +1,12 @@
+# Secrets: only .env.example is committed
+.env
+.env*.local
+!.env.example
+
+# Machine-local Claude Code / ECC state
+.claude/settings.local.json
+.claude/ecc/
+
+# Dependencies and OS files
+node_modules/
+.DS_Store
