@@ -1,0 +1,241 @@
+/*
+ * Rahmath design tokens for Tailwind v4. Import after "tailwindcss".
+ * Colour values must match packages/shared/src/design/tokens.ts; theme.test.ts enforces it,
+ * and also rejects any other colour, physical left/right properties and missing motion rules.
+ * Rationale: docs/DESIGN.md.
+ */
+
+@theme {
+  /* Only brand colours exist: Tailwind's default palette is removed so off-palette text fails. */
+  --color-*: initial;
+  --color-emerald: #075e45;
+  --color-navy: #102a43;
+  --color-gold: #d4af6a;
+  --color-off-white: #f8faf8;
+  --color-white: #ffffff;
+  --color-slate: #486581;
+  --color-line: #d9e2ec;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --text-small: 0.875rem;
+  --text-body: clamp(1rem, 0.94rem + 0.27vw, 1.125rem);
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-quick: 150ms;
+}
+
+/* Font families are resolved at use time, so the per-language values below take effect. */
+@theme inline {
+  --font-sans: var(--rw-font-body), system-ui, sans-serif;
+  --font-heading: var(--rw-font-heading), Georgia, serif;
+}
+
+/*
+ * next/font sets --font-noto-* on <html>. Each language picks its own pair and line height:
+ * Nastaliq needs generous leading, and Telugu glyphs are tall.
+ */
+:root {
+  --rw-font-body: var(--font-noto-sans);
+  --rw-font-heading: var(--font-noto-serif);
+  --rw-leading-body: 1.6;
+  --rw-leading-heading: 1.25;
+}
+
+:root:lang(ur) {
+  --rw-font-body: var(--font-noto-naskh-arabic);
+  --rw-font-heading: var(--font-noto-nastaliq-urdu);
+  --rw-leading-body: 1.9;
+  --rw-leading-heading: 2.1;
+}
+
+:root:lang(te) {
+  --rw-font-body: var(--font-noto-sans-telugu);
+  --rw-font-heading: var(--font-noto-sans-telugu);
+  --rw-leading-body: 1.7;
+  --rw-leading-heading: 1.5;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-off-white);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    line-height: var(--rw-leading-body);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: var(--rw-leading-heading);
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  }
+
+  h2 {
+    font-size: clamp(1.375rem, 1.2rem + 0.9vw, 2rem);
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  }
+
+  a {
+    color: var(--color-emerald);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Emerald on light surfaces and gold on navy: both reach 3:1 (WCAG 1.4.11, 2.4.13). */
+  :focus-visible {
+    outline: 3px solid var(--color-emerald);
+    outline-offset: 2px;
+  }
+
+  .surface-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+@layer components {
+  .surface-dark {
+    background-color: var(--color-navy);
+    color: var(--color-off-white);
+  }
+
+  .surface-dark a {
+    color: var(--color-off-white);
+  }
+
+  .measure {
+    max-inline-size: 70ch;
+  }
+
+  /* Buttons and button-styled links: at least 44px tall for small phones. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding-block: 0.625rem;
+    padding-inline: 1.25rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-quick) var(--ease-standard),
+      color var(--duration-quick) var(--ease-standard),
+      border-color var(--duration-quick) var(--ease-standard);
+  }
+
+  .btn-primary {
+    background-color: var(--color-emerald);
+    color: var(--color-white);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-white);
+    border-color: var(--color-emerald);
+    color: var(--color-emerald);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--color-off-white);
+  }
+
+  .surface-dark .btn-secondary {
+    background-color: transparent;
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+
+  /* The signature detail: unconfirmed facts are labelled, never invented. */
+  .tbc {
+    display: inline-block;
+    padding-inline: 0.5rem;
+    border: 1px dashed var(--color-slate);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+    color: var(--color-slate);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .tbc-dark {
+    border-color: var(--color-gold);
+    background-color: transparent;
+    color: var(--color-gold);
+  }
+
+  /* A short gold ledger rule above section headings; decorative, so it carries no text. */
+  .section-heading::before {
+    content: '';
+    display: block;
+    inline-size: 3rem;
+    block-size: 3px;
+    margin-block-end: 0.75rem;
+    background-color: var(--color-gold);
+  }
+
+  .notice {
+    padding-block: 1rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-inline-start: 4px solid var(--color-emerald);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .notice-title {
+    font-weight: 700;
+    margin-block-end: 0.25rem;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: -100%;
+    z-index: 50;
+  }
+
+  .skip-link:focus {
+    inset-block-start: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@rahmath/ui-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tailwind v4 theme and server-rendered React components shared by the public site and the admin app.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@rahmath/config": "workspace:*",
+    "@rahmath/shared": "workspace:*",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

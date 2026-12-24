@@ -11,6 +11,7 @@ Spec correction: this repository started with only a README. There is no existin
 - [docs/PROGRESS.md](docs/PROGRESS.md): phase reports in the format spec section 18 requires.
 - [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md): decisions owed by the society or a lawyer, and blocked integrations.
 - [docs/adr/](docs/adr/): architecture decision records.
+- [docs/DESIGN.md](docs/DESIGN.md): design direction, tokens, typography and content states for the web apps.
 
 ## Commands
 
