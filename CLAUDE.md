@@ -21,7 +21,7 @@ Run from the repository root (pnpm and Turborepo):
 - `pnpm build`. The web build stops without `NEXT_PUBLIC_SITE_URL`; set it in `apps/web/.env.local` (see `apps/web/.env.example`). Rebuild after changing it or `SITE_INDEXABLE`.
 - `pnpm test:e2e`: builds, then runs Playwright against `next start` on port 3100. Build with `NEXT_PUBLIC_SITE_URL=http://localhost:3100` for the SEO tests. First run: `pnpm --filter @rahmath/web exec playwright install chromium`.
 - `pnpm --filter @rahmath/web dev`: development server.
-- Supabase database tests: added in Phase 2.
+- Database (Docker running): `pnpm db:start`, `pnpm db:reset` (migrations plus demo seed), `pnpm db:test` (pgTAP), `pnpm db:lint`, `pnpm db:types` (commit the result; CI fails on drift). Conventions and demo accounts: [supabase/README.md](supabase/README.md).
 
 ## Definition of done (every feature, every phase)
 
