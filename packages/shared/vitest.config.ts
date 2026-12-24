@@ -8,7 +8,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/**/index.ts'],
+      // database/types.ts is generated from the schema by `pnpm db:types`; CI checks it for drift.
+      exclude: ['src/**/*.test.ts', 'src/**/index.ts', 'src/database/types.ts'],
       thresholds: {
         perFile: true,
         lines: COVERAGE_THRESHOLD,
