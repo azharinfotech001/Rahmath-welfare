@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts are denied unless listed as true. These two come from next-intl's optional
+# message-extraction tooling, which this project does not use.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false

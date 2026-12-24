@@ -1,0 +1,222 @@
+{
+  "site": {
+    "name": "Rahmath Welfare Society",
+    "shortName": "RAHMATH",
+    "tagline": "Empowering Communities. Supporting Families. Building Trust.",
+    "location": "Karimnagar, Telangana, India"
+  },
+  "i18n": {
+    "languageSwitcherLabel": "Language",
+    "draftTranslationTitle": "Draft translation",
+    "draftTranslationNotice": "This page is a draft translation awaiting review. If anything is unclear, please read the English version."
+  },
+  "placeholder": {
+    "toBeConfirmed": "To be confirmed"
+  },
+  "validation": {
+    "mobile": {
+      "invalid": "Enter a 10-digit Indian mobile number. You can add +91 at the start."
+    }
+  },
+  "nav": {
+    "primaryLabel": "Main",
+    "footerLabel": "Site pages",
+    "legalLabel": "Legal",
+    "menu": "Menu",
+    "skipToContent": "Skip to main content",
+    "home": "Home",
+    "about": "About us",
+    "mission": "Our mission",
+    "bilaSudiQarz": "Bila Sudi Qarz",
+    "membership": "Membership",
+    "welfarePrograms": "Welfare programmes",
+    "donations": "Donations",
+    "announcements": "Announcements",
+    "faq": "Questions",
+    "contact": "Contact",
+    "login": "Member login",
+    "register": "Become a member",
+    "privacy": "Privacy",
+    "terms": "Terms of use"
+  },
+  "cta": {
+    "becomeMember": "Become a Member",
+    "memberLogin": "Member Login",
+    "applyQarz": "Apply for Bila Sudi Qarz",
+    "learnMission": "Learn About Our Mission"
+  },
+  "status": {
+    "notOpenTitle": "Not open yet",
+    "registrationNotOpen": "Online membership registration has not opened yet. It will open once the society has completed its legal and administrative checks.",
+    "loginNotOpen": "Member accounts are not available yet. Sign-in will open when membership registration begins.",
+    "qarzNotOpen": "Applications for Bila Sudi Qarz are not open yet. The society is completing the legal checks this service needs before it can accept applications.",
+    "donationsNotOpen": "Online donations are not open yet. Until this page announces them, trust only the donation details published on this website.",
+    "legalDraftTitle": "Draft, pending legal review",
+    "legalDraftBody": "This page is being prepared with the society’s legal adviser. The final text will be published here."
+  },
+  "fields": {
+    "registeredName": "Registered name",
+    "registrationNumber": "Registration number",
+    "registrationDate": "Date of registration",
+    "registrationAct": "Registered under",
+    "officeAddress": "Office address",
+    "officeHours": "Office hours",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "committee": "Office-bearers",
+    "bankDetails": "Bank details for donations",
+    "taxExemption": "Tax-exemption status"
+  },
+  "pages": {
+    "home": {
+      "title": "Interest-free welfare support in Karimnagar",
+      "description": "Rahmath Welfare Society, Karimnagar: interest-free Bila Sudi Qarz welfare loans and member contributions, run openly and accountably.",
+      "heroLead": "A community welfare society in Karimnagar, Telangana, building a transparent way for members to contribute, and for families in need to receive interest-free support.",
+      "aboutTitle": "About Rahmath Welfare Society",
+      "aboutBody": "Rahmath Welfare Society is based in Karimnagar, Telangana. Its registration details, history and office-bearers will be published here once the society has confirmed them.",
+      "qarzTitle": "The Bila Sudi Qarz initiative",
+      "qarzBody": "Bila Sudi Qarz means a loan without interest. Members in need will be able to apply for welfare loans that are repaid in simple monthly instalments, with no interest at all.",
+      "howTitle": "How it will work",
+      "howApplyTitle": "Apply",
+      "howApplyBody": "A registered member submits an application with the amount, the purpose and a preferred repayment period.",
+      "howReviewTitle": "Review",
+      "howReviewBody": "A loan officer checks the application and may ask for more documents.",
+      "howDecisionTitle": "Committee decision",
+      "howDecisionBody": "Authorised committee members decide. Every decision is made by people and recorded; nothing is approved automatically.",
+      "howDisbursementTitle": "Disbursement",
+      "howDisbursementBody": "Finance staff record the verified payment to the member, and a repayment schedule is created.",
+      "howRepaymentTitle": "Monthly repayment",
+      "howRepaymentBody": "The member repays the amount borrowed in monthly instalments and can follow every payment in their account.",
+      "benefitsTitle": "Membership benefits",
+      "benefitContributionsTitle": "A clear record of your contributions",
+      "benefitContributionsBody": "Every contribution will be recorded with a dated receipt you can download.",
+      "benefitQarzTitle": "Access to interest-free support",
+      "benefitQarzBody": "Members can apply for Bila Sudi Qarz when the service opens.",
+      "benefitStatementsTitle": "Statements in your language",
+      "benefitStatementsBody": "You will be able to see your account in English, Urdu or Telugu, on your phone.",
+      "welfareTitle": "Welfare initiatives",
+      "welfareBody": "The society’s welfare programmes will be described here once their details are confirmed.",
+      "impactTitle": "Community impact",
+      "impactBody": "Impact figures will be published only when they are verified. We do not show estimates.",
+      "announcementsTitle": "Announcements",
+      "testimonialsTitle": "Members’ voices",
+      "testimonialsBody": "Testimonials will appear here only with the written permission of the person quoted.",
+      "contactTitle": "Contact information"
+    },
+    "about": {
+      "title": "About us",
+      "description": "Who Rahmath Welfare Society is, where it works and how it is registered.",
+      "lead": "Rahmath Welfare Society is a community welfare society in Karimnagar, Telangana.",
+      "registrationTitle": "Registration",
+      "registrationBody": "The society’s legal registration details will be published in full once confirmed.",
+      "historyTitle": "Our story",
+      "historyBody": "The society’s history will be told here in its own words.",
+      "committeeTitle": "Office-bearers",
+      "committeeBody": "The names of office-bearers will be published if the society chooses to list them."
+    },
+    "mission": {
+      "title": "Our mission",
+      "description": "The mission and the principles that guide Rahmath Welfare Society.",
+      "lead": "The society’s mission statement will be published here in the words approved by its members.",
+      "statementTitle": "Mission statement",
+      "principlesTitle": "The principles behind this platform",
+      "principleTransparentTitle": "Transparent",
+      "principleTransparentBody": "Every contribution and every repayment will be recorded, and members will be able to see their own records.",
+      "principleTrustworthyTitle": "Trustworthy",
+      "principleTrustworthyBody": "Financial records cannot be edited quietly. Corrections are authorised and traceable.",
+      "principleCommunityTitle": "Community-focused",
+      "principleCommunityBody": "Support is decided by people from the community, not by an algorithm.",
+      "principleAccessibleTitle": "Accessible",
+      "principleAccessibleBody": "Simple pages in English, Urdu and Telugu that work on any phone."
+    },
+    "bilaSudiQarz": {
+      "title": "Bila Sudi Qarz",
+      "description": "Interest-free welfare loans for members of Rahmath Welfare Society: how they will work and when applications open.",
+      "lead": "Bila Sudi Qarz means a loan without interest. It is the central service of Rahmath Welfare Society.",
+      "termsTitle": "What interest-free means here",
+      "termsNoInterest": "The interest rate is 0%. No interest is added and nothing compounds.",
+      "termsFees": "If any administrative fee is ever charged, it will be shown separately and approved in advance. It will never be hidden in the instalments.",
+      "termsPeople": "Every application is decided by authorised committee members. Nothing is approved automatically.",
+      "termsSeparation": "No officer can approve their own application.",
+      "applyTitle": "Applying"
+    },
+    "membership": {
+      "title": "Membership",
+      "description": "How to become a member of Rahmath Welfare Society and what membership will offer.",
+      "lead": "Members contribute to the society and can apply for interest-free support.",
+      "eligibilityTitle": "Who can join",
+      "eligibilityBody": "Eligibility rules and the documents needed will be published once the society has confirmed them.",
+      "stepsTitle": "How joining will work",
+      "stepApply": "Register online with your mobile number.",
+      "stepReview": "A membership officer reviews your application.",
+      "stepApproved": "Once approved, you receive a member ID and a digital membership card."
+    },
+    "welfarePrograms": {
+      "title": "Welfare programmes",
+      "description": "The welfare programmes of Rahmath Welfare Society.",
+      "lead": "This page will describe the society’s welfare programmes once their details are confirmed."
+    },
+    "donations": {
+      "title": "Donations",
+      "description": "How to support Rahmath Welfare Society, and when online donations will open.",
+      "lead": "Thank you for wanting to support the society’s work.",
+      "detailsTitle": "Donation details"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "News and announcements from Rahmath Welfare Society.",
+      "lead": "Official announcements from the society are published here.",
+      "empty": "There are no announcements yet."
+    },
+    "faq": {
+      "title": "Questions and answers",
+      "description": "Answers to common questions about Rahmath Welfare Society and Bila Sudi Qarz.",
+      "lead": "Answers to the questions people ask most often.",
+      "q1": "Is Bila Sudi Qarz really interest-free?",
+      "a1": "Yes. The interest rate is 0%, and no interest is added at any point. Any administrative fee would be shown separately and approved in advance.",
+      "q2": "Can I apply for a loan now?",
+      "a2": "Not yet. Applications will open after membership registration begins and the society completes its legal checks.",
+      "q3": "How do I become a member?",
+      "a3": "Online registration has not opened yet. The membership page explains how it will work.",
+      "q4": "Which languages can I use?",
+      "a4": "The website is available in English, Urdu and Telugu. Use the language menu at the top of any page.",
+      "q5": "Will anyone ask for my UPI PIN or bank password?",
+      "a5": "No. The society will never ask for your UPI PIN, OTP or banking password. Do not share them with anyone."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contact details for Rahmath Welfare Society, Karimnagar.",
+      "lead": "The society’s office address, phone number and email will be published here once confirmed."
+    },
+    "login": {
+      "title": "Member login",
+      "description": "Sign in to your Rahmath Welfare Society member account.",
+      "lead": "Members will sign in here with their mobile number."
+    },
+    "register": {
+      "title": "Become a member",
+      "description": "Register as a member of Rahmath Welfare Society.",
+      "lead": "Membership registration will take place on this page."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How Rahmath Welfare Society collects, uses and protects personal data."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "The terms for using the Rahmath Welfare Society website and member services."
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you were looking for does not exist or has moved.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page could not be shown. Please try again.",
+    "backHome": "Go to the home page",
+    "retry": "Try again"
+  },
+  "footer": {
+    "rights": "© {year} Rahmath Welfare Society"
+  }
+}

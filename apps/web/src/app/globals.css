@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@rahmath/ui-web/theme.css';
+
+/* ui-web ships source, so Tailwind must scan it for class names. */
+@source '../../../../packages/ui-web/src';
