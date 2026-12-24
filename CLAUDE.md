@@ -15,7 +15,13 @@ Spec correction: this repository started with only a README. There is no existin
 
 ## Commands
 
-To be filled in once the monorepo is scaffolded (build, test, lint, typecheck, dev, Supabase database tests).
+Run from the repository root (pnpm and Turborepo):
+
+- `pnpm install`, then `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (unit tests with coverage).
+- `pnpm build`. The web build stops without `NEXT_PUBLIC_SITE_URL`; set it in `apps/web/.env.local` (see `apps/web/.env.example`). Rebuild after changing it or `SITE_INDEXABLE`.
+- `pnpm test:e2e`: builds, then runs Playwright against `next start` on port 3100. Build with `NEXT_PUBLIC_SITE_URL=http://localhost:3100` for the SEO tests. First run: `pnpm --filter @rahmath/web exec playwright install chromium`.
+- `pnpm --filter @rahmath/web dev`: development server.
+- Supabase database tests: added in Phase 2.
 
 ## Definition of done (every feature, every phase)
 
