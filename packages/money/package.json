@@ -1,0 +1,23 @@
+{
+  "name": "@rahmath/money",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Integer-paise money type, validation, parsing and INR formatting (ADR-0002). No runtime dependencies so Deno Edge Functions can import it.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@rahmath/config": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "fast-check": "5.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
