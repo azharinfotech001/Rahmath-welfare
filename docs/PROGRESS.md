@@ -53,7 +53,7 @@ Each phase appends a report here when it ends, in the format spec section 18 req
   - Environment: `NEXT_PUBLIC_SITE_URL` and `SITE_INDEXABLE` are validated with zod at build time. Until `SITE_INDEXABLE=true` with a public https URL, every page says noindex and `robots.txt` blocks crawling.
 
 **Decisions and workarounds to review**
-- Nonce CSP forces dynamic rendering: every page renders per request (`await connection()` in the locale layout), so pages are not statically cached. The alternative is static pages with a hash-based or `unsafe-inline` policy. I propose recording this as ADR-0008 if you agree.
+- Nonce CSP forces dynamic rendering: every page renders per request (`await connection()` in the locale layout), so pages are not statically cached. The alternative is static pages with a hash-based or `unsafe-inline` policy. Recorded as [ADR-0008](adr/0008-nonce-csp-and-dynamic-rendering.md).
 - 404 handling: `notFound()` under the dynamic locale layout produced an empty error shell in Next 16.5. `src/proxy.ts` instead checks the closed list of 42 known paths and rewrites anything else to a 404 that renders the full localized not-found page. A new route must be added to `src/site/routes.ts` or it will 404 (a test covers the list).
 - Page titles are complete per page (`Title | Rahmath Welfare Society`) rather than a layout template, because Next drops route metadata on a 404.
 - The icon (`src/app/icon.svg`, navy square with a gold rule) and the Open Graph card (English text only) are placeholders until the society supplies a logo (O6).
