@@ -1,0 +1,20 @@
+{
+  "site": {
+    "name": "Rahmath Welfare Society",
+    "shortName": "RAHMATH",
+    "tagline": "Empowering Communities. Supporting Families. Building Trust.",
+    "location": "Karimnagar, Telangana, India"
+  },
+  "i18n": {
+    "languageSwitcherLabel": "Language",
+    "draftTranslationNotice": "This page is a draft translation awaiting review. If anything is unclear, please read the English version."
+  },
+  "placeholder": {
+    "toBeConfirmed": "To be confirmed"
+  },
+  "validation": {
+    "mobile": {
+      "invalid": "Enter a 10-digit Indian mobile number, for example 98765 43210."
+    }
+  }
+}
