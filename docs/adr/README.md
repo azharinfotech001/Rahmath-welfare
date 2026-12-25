@@ -12,3 +12,4 @@ Decisions are recorded in the lightweight Nygard format; [template.md](template.
 | [0006](0006-multilingual-and-urdu-rtl.md) | Multilingual support and Urdu right-to-left layout | accepted | 2026-12-24 |
 | [0007](0007-staff-mfa-and-role-enforcement.md) | Staff MFA and role enforcement | accepted | 2026-12-24 |
 | [0008](0008-nonce-csp-and-dynamic-rendering.md) | Nonce-based CSP, with every public page rendered per request | accepted | 2026-12-24 |
+| [0009](0009-member-registration-on-the-web-origin.md) | Member registration on the web origin: server-only Supabase access, server-checked uploads, SVG card | proposed | 2026-12-25 |
