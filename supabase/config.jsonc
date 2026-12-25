@@ -331,6 +331,9 @@
         "919000000001": "123456",
         "919000000002": "123456",
         "919000000003": "123456",
+        // No seed account: the e2e registration journeys start from nothing with these.
+        "919000000004": "123456",
+        "919000000005": "123456",
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

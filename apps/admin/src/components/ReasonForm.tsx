@@ -30,13 +30,28 @@ type Props = {
   readonly choice?: { readonly name: string; readonly options: readonly Option[] }
   /** The id of the heading this form acts on, when several identical forms share a page. */
   readonly labelledBy?: string
+  /** Replaces the audit-log hint, for example when the applicant will read the reason. */
+  readonly reasonHint?: string
+  /** The database limit for this reason: 300 for staff changes, 1000 for membership decisions. */
+  readonly reasonMaxLength?: number
 }
+
+const STAFF_REASON_MAX_LENGTH = 300
 
 /**
  * Every change to staff, roles and super admins needs a reason, which the database keeps in
  * the audit log. This form collects it, sends it with the hidden ids, and shows the outcome.
  */
-export function ReasonForm({ action, hidden, submitLabel, select, choice, labelledBy }: Props) {
+export function ReasonForm({
+  action,
+  hidden,
+  submitLabel,
+  select,
+  choice,
+  labelledBy,
+  reasonHint,
+  reasonMaxLength = STAFF_REASON_MAX_LENGTH,
+}: Props) {
   const selectName = select?.name
   const kept = useMemo(() => (selectName ? ['reason', selectName] : ['reason']), [selectName])
   const [state, formAction] = useFormAction(action, kept)
@@ -81,7 +96,7 @@ export function ReasonForm({ action, hidden, submitLabel, select, choice, labell
       <Field
         label={t('reason')}
         name="reason"
-        hint={t('reasonHint')}
+        hint={reasonHint ?? t('reasonHint')}
         error={state.fieldErrors?.reason}
         render={(control) => (
           <textarea
@@ -89,7 +104,7 @@ export function ReasonForm({ action, hidden, submitLabel, select, choice, labell
             defaultValue={state.values?.reason}
             rows={2}
             minLength={3}
-            maxLength={300}
+            maxLength={reasonMaxLength}
             required
           />
         )}

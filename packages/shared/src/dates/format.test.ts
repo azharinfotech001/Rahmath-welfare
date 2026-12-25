@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatDate } from './format.ts'
+import { formatDate, indiaToday } from './format.ts'
 
 const MIDDAY_24_DEC_2026 = new Date('2026-12-24T06:30:00Z')
 const NON_LATIN_DIGITS = /[\u0660-\u0669\u06F0-\u06F9\u0C66-\u0C6F]/
@@ -77,5 +77,16 @@ describe('formatDate', () => {
 
   test('rejects a Date object outside the supported years', () => {
     expect(() => formatDate(new Date(Date.UTC(999, 0, 1)), 'en', 'short')).toThrow(RangeError)
+  })
+})
+
+describe('indiaToday', () => {
+  test('is the calendar date in India, which is ahead of UTC', () => {
+    expect(indiaToday(new Date('2026-12-24T18:29:59Z'))).toBe('2026-12-24')
+    expect(indiaToday(new Date('2026-12-24T18:30:00Z'))).toBe('2026-12-25')
+  })
+
+  test('is an ISO date with Latin digits', () => {
+    expect(indiaToday(new Date('2027-01-05T00:00:00Z'))).toBe('2027-01-05')
   })
 })

@@ -8,19 +8,20 @@ create schema if not exists tests;
 revoke all on schema tests from public;
 
 -- Creates an auth user (the profile row follows from the auth.users trigger) and returns its id.
+-- A phone, when given, counts as verified, as it is after a real OTP sign-in.
 -- Label is a test-only handle, stored in user metadata, used to look the user up again.
 create or replace function tests.create_user(label text, phone text default null)
 returns uuid
 language sql
 as $$
   insert into auth.users (
-    id, instance_id, aud, role, email, phone, raw_user_meta_data, raw_app_meta_data,
+    id, instance_id, aud, role, email, phone, phone_confirmed_at, raw_user_meta_data, raw_app_meta_data,
     created_at, updated_at
   )
   values (
     gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-    label || '@test.invalid', phone, jsonb_build_object('test_label', label), '{}'::jsonb,
-    now(), now()
+    label || '@test.invalid', phone, case when phone is not null then now() end,
+    jsonb_build_object('test_label', label), '{}'::jsonb, now(), now()
   )
   returning id
 $$;
@@ -119,14 +120,14 @@ declare
   document uuid := gen_random_uuid();
 begin
   insert into public.members (user_id, member_no, full_name, date_of_birth, address_line, district, pin_code)
-  values (uid, 'RWS/2026-27/' || serial, 'TEST ' || label, date '1990-01-01', 'TEST address', 'Karimnagar', '505001')
+  values (uid, 'RWS-M-' || serial, 'TEST ' || label, date '1990-01-01', 'TEST address', 'Karimnagar', '505001')
   returning id into member;
   insert into public.membership_applications (
     id, reference, applicant_id, status, full_name, date_of_birth, address_line, submitted_at,
-    reviewed_by, reviewed_at, member_id
+    reviewed_by, reviewed_at, member_id, mobile_number
   )
-  values (application, 'APP/2026-27/' || serial, uid, 'approved', 'TEST ' || label, date '1990-01-01',
-          'TEST address', now(), officer, now(), member);
+  values (application, 'RWS-A-2026-' || serial, uid, 'approved', 'TEST ' || label, date '1990-01-01',
+          'TEST address', now(), officer, now(), member, '+919000' || serial);
   insert into public.memberships (member_id, application_id, started_on, approved_by)
   values (member, application, current_date, officer);
   insert into public.member_documents (id, owner_id, application_id, kind, storage_path, mime_type, size_bytes, sha256)
@@ -138,6 +139,21 @@ begin
   insert into public.notification_outbox (recipient_id, template_key, status, delivered_at)
   values (uid, 'membership.approved', 'delivered', now());
   return member;
+end
+$$;
+
+-- Stands in for the web server after an upload: stores the file's object row and marks the
+-- document uploaded. Security definer, so tests can call it while acting as the applicant.
+create or replace function tests.store_document(document_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into storage.objects (bucket_id, name)
+  select 'member-documents', d.storage_path from public.member_documents d where d.id = store_document.document_id;
+  update public.member_documents d set uploaded_at = now() where d.id = store_document.document_id;
 end
 $$;
 

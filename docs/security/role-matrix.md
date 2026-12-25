@@ -25,7 +25,11 @@ Key: **R** read, **own** only the caller's own rows, **—** no access.
 | Member directory (`member_directory()`: member number, name, membership status) | — | R | R | R | R | R | R | R | R |
 | `membership_applications` | own | R | R | R | — | — | — | — | R |
 | `memberships` | own | R | R | R | — | — | — | — | R |
-| `member_documents` and their files | own | R | R | R | — | — | — | — | R |
+| `member_documents` | own | R | R | R | — | — | — | — | R |
+| Member document files | own | through `log_document_access` | through `log_document_access` | through `log_document_access` | — | — | — | — | through `log_document_access` |
+| `membership_events` (status history with reasons) | own | R | R | R | — | — | — | — | R |
+| `document_access_log` (who opened which document) | — | R | R | — | — | — | — | — | R |
+| Own membership card (`my_membership_card()`) | own | — | — | — | — | — | — | — | — |
 | `consents` | own | R | R | R | — | — | — | — | R |
 | `notification_outbox` | own (in-app) | — | — | — | — | — | — | — | — |
 | Ledger tables (`ledger` schema) | — | — | — | — | — | — | — | — | — |
@@ -42,6 +46,11 @@ Actions:
 | Create the first two super admins (`private.bootstrap_super_admins`) | Database owner only (technical custodian at setup) | Two different people, both with a verified authenticator. Refused once any super admin has ever existed. |
 | Request a change to the financial model or a feature flag (`request_setting_change`) | Super admin | Must cite a legal opinion or committee resolution. |
 | Approve or reject that request (`approve_setting_change`, `reject_setting_change`) | Super admin | Approval must come from a different person, and the requester must still be an active super admin. Anyone of them may reject. |
+| Save, change and submit a membership application; add or remove its documents (`save_membership_application`, `add_application_document`, `remove_application_document`, `submit_membership_application`) | The applicant, signed in with a verified mobile number | Own application only; documents change only in a draft or after information was requested; an identity document is required; consent to the current notice version. |
+| Start a review, request information, verify or reject documents, approve or reject an application (`start_membership_review`, `request_membership_information`, `review_member_document`, `approve_membership_application`, `reject_membership_application`) | Membership officer | Never on your own application. Approval needs a verified identity document and every document reviewed. Requests for information and rejections need a reason, which the applicant sees. |
+| Suspend or reinstate a membership (`set_membership_status`) | Membership officer, society admin | Never your own; a reason is required, which the member sees. |
+| Open a member document (`log_document_access`) | Super admin, society admin, membership officer, auditor | Every opening is logged; the admin server then reads the file with the service role (ADR-0009). |
+| Confirm a stored upload; check a membership card (`confirm_document_upload`, `verify_member_card`) | The web server only (service role) | Not callable by any signed-in or anonymous user. The card check is rate-limited per client and shows only the member ID, first name and active status (S14). |
 | Update your own display name and language (`update_my_profile`) | Anyone signed in | Only those two fields. |
 | Mark your own in-app notification as read (`mark_notification_read`) | Anyone signed in | Own notifications only. |
 

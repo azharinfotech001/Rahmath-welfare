@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // No images yet: keep the /_next/image optimizer endpoint switched off until there are.
   images: { unoptimized: true },
+  // Member documents are up to 5 MiB (ADR-0009); the form adds a little around the file. The
+  // upload action checks the real size again before anything is stored.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   // The Content-Security-Policy is set per request, with a nonce, in src/proxy.ts.
   async headers() {
     return [{ source: '/:path*', headers: [...SECURITY_HEADERS] }]

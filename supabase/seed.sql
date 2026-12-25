@@ -100,16 +100,18 @@ approved as (
 ),
 new_members as (
   insert into public.members (user_id, member_no, full_name, district)
-  select user_id, private.next_document_number('member', 'RWM'), full_name, 'DEMO district'
+  select user_id, private.next_member_number(), full_name, 'DEMO district'
   from approved
   returning id, user_id
 ),
 applications as (
   insert into public.membership_applications (
-    reference, applicant_id, status, full_name, district, submitted_at, reviewed_by, reviewed_at, member_id
+    reference, applicant_id, status, full_name, district, submitted_at, reviewed_by, reviewed_at, member_id,
+    mobile_number
   )
-  select private.next_document_number('membership_application', 'APP'), m.user_id, 'approved',
-         a.full_name, 'DEMO district', now() - interval '7 days', (select id from officer), now(), m.id
+  select private.next_application_reference(), m.user_id, 'approved',
+         a.full_name, 'DEMO district', now() - interval '7 days', (select id from officer), now(), m.id,
+         (select '+' || u.phone from auth.users u where u.id = m.user_id)
   from new_members m
   join approved a on a.user_id = m.user_id
   returning id, member_id
@@ -118,9 +120,11 @@ insert into public.memberships (member_id, application_id, started_on, approved_
 select member_id, id, current_date, (select id from officer)
 from applications;
 
-insert into public.membership_applications (reference, applicant_id, status, full_name, district, submitted_at)
-select private.next_document_number('membership_application', 'APP'), u.id, 'submitted', d.full_name,
-       'DEMO district', now()
+insert into public.membership_applications (
+  reference, applicant_id, status, full_name, district, submitted_at, mobile_number
+)
+select private.next_application_reference(), u.id, 'submitted', d.full_name,
+       'DEMO district', now(), '+' || d.phone
 from demo_people d
 join auth.users u on u.raw_user_meta_data ->> 'demo_label' = d.label
 where d.label = 'applicant';

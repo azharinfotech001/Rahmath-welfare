@@ -33,7 +33,8 @@ insert into matrix values
    $$select count(*) from public.memberships$$),
   ('member_documents', '{super_admin,society_admin,membership_officer,auditor}',
    $$select count(*) from public.member_documents where owner_id = tests.user_id('carol')$$),
-  ('member document files', '{super_admin,society_admin,membership_officer,auditor}',
+  -- Nobody reads the files directly: staff open them through log_document_access() (ADR-0009, test 042).
+  ('member document files', '{}',
    $$select count(*) from storage.objects where bucket_id = 'member-documents' and name like tests.user_id('carol') || '/%'$$),
   ('consents', '{super_admin,society_admin,membership_officer,auditor}',
    $$select count(*) from public.consents where user_id = tests.user_id('carol')$$),

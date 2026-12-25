@@ -4,7 +4,7 @@ Decisions the software cannot make on its own. Each one names who should answer 
 
 **Who answers**: L = the society's lawyer or compliance adviser; A = the society's chartered accountant (CA); S = the society's management committee; O = the society (facts about the organization); V = the society, as the owner of each external account; T = the project owner.
 
-**Status**: every question below is **open** as of 2026-12-24 unless marked answered.
+**Status**: every question below is **open** as of 2026-12-25 unless marked answered.
 
 ## Legal and compliance
 
@@ -45,16 +45,17 @@ Decisions the software cannot make on its own. Each one names who should answer 
 | S5 | Overdue handling: when is an installment overdue, how often are reminders sent, and what happens on a member's death or exit? | Notifications and loan status. | Overdue the day after the due date; reminders 3 days before and on the due date. | Phase 8 |
 | S6 | Contributions: is there a fixed monthly amount, or any amount? | Decides whether contribution "dues" are tracked. | Any amount; no dues tracked. | Phase 5 |
 | S7 | Offline payments: is cash accepted? Who collects it? Does the society have enough staff for one person to record and another to approve every payment? | Maker-checker needs two people per transaction. | Maker-checker always required; it is never switched off to save staff time. | Phases 5, 8 |
-| S8 | Number formats for member IDs, application references, loan account numbers and receipt numbers. Must receipt numbers be gapless per financial year? | Printed on cards and receipts. | `RWS-M-000001`-style numbers, gapless per year for receipts. | Phase 3 |
+| S8 | **Answered 2026-12-25** (member IDs and application references): number formats for member IDs, application references, loan account numbers and receipt numbers. Must receipt numbers be gapless per financial year? | Printed on cards and receipts. | Answer: member IDs `RWS-M-000001`, gapless and never reused; application references `RWS-A-2026-000001`, gapless per calendar year (India time). Still open: loan account and receipt numbers (default: gapless per financial year). | Phases 6–9 |
 | S9 | Which two or more people hold super admin? Who keeps the sealed break-glass account? What is the procedure if someone loses their authenticator? | Without this, admin access can be lost. The first two are created by a one-time bootstrap (see S17), so both must be named before go-live. | Nobody gets super admin in production until named. | Phase 2 go-live |
 | S11 | Who pays payment-gateway charges: the society or the member? | A fee must never reduce the principal credited. | Society pays; full amount credited to the loan. | Phase 9 |
 | S12 | Language: who will review the Urdu and Telugu translations? Should Urdu screens use Urdu digits (۱۲۳) or Western digits (123)? Which Urdu typeface reads best for members? | Wrong financial wording misleads members. | Western digits; machine-drafted translations marked for review. | Phase 1 go-live |
 | S13 | Transparency page: which totals may be published, and the minimum group size before a figure is shown? | Must never reveal an individual member. | Page shows a placeholder until figures are approved. | Phase 10 |
-| S14 | What may the membership-card QR code reveal when scanned (for example name, member ID and status only)? | QR must expose only non-sensitive information. | Member ID, first name and active/inactive status. | Phase 3 |
-| S15 | Who is eligible for membership (age, district, residency), and which documents are required? | Registration form rules. | Adults; any district in Telangana; documents optional until L6 is answered. | Phase 3 |
+| S14 | **Answered 2026-12-25**: what may the membership-card QR code reveal when scanned? | QR must expose only non-sensitive information. | Answer: the member ID, the first name and Active / Not active. The QR code carries only a random token; the details are looked up when it is scanned. | — |
+| S15 | **Partly answered 2026-12-25**: who is eligible for membership (age, district, residency), and which documents are required? | Registration form rules. | Answer: at least one identity document must be uploaded before an application can be submitted. Default kept for the rest: adults only, any district in Telangana. Which documents are acceptable stays with L6. | Phase 3 go-live |
 | S16 | Role matrix: is the draft in [security/role-matrix.md](security/role-matrix.md) right about which staff roles may see members, applications, identity documents and the audit log? | The database enforces it, and every later phase extends it. | The draft as written: need-to-know, identity documents limited to membership officers, both admin roles and the auditor. | Phase 3 go-live |
 | S17 | **Answered 2026-12-24**: may one super admin add or remove another alone? | One person could otherwise promote a second account and defeat every two-person rule. | Answer: no. Super admin changes need a proposal from one super admin and approval from a different one; the first two come from a one-time bootstrap run by the technical custodian. | — |
 | S18 | How long may a staff session last: a hard time-box (for example 8 to 12 hours) and an inactivity timeout (for example 30 minutes)? | A stolen or unattended staff session otherwise stays usable (threat model T24). | Not set locally; must be set on the hosted project before launch. | Phase 2 go-live |
+| S19 | A membership officer signs in to the admin app with an email account, and applicants sign in with a mobile number. An officer could therefore apply from their own phone and approve that application from their staff account, and the database cannot tell the two accounts belong to one person. Should approvals need a second officer, or should officers declare their own applications? | Separation of duties (an officer must not approve their own membership). | Officers are told not to act on their own or relatives' applications; every approval names the officer in the status history for review. | Phase 3 go-live |
 
 ## Organization facts for the public website
 
@@ -85,6 +86,7 @@ These accounts should be opened in the society's name, not a developer's.
 | V5 | Supabase organization and plan. The Pro plan with point-in-time recovery is needed for acceptance criterion 15 (backups can be restored). Region: Mumbai (ap-south-1). | Phase 2 hosted environments |
 | V6 | Apple and Google developer accounts as an organization (both need a D-U-N-S number, which takes time to obtain). | Phase 11 |
 | V7 | Push notification keys (Expo push with FCM and APNs). | Phase 11 |
+| V8 | CAPTCHA provider account for sign-in (Cloudflare Turnstile recommended; hCaptcha is the alternative), in the society's name. The portal already limits codes per number and per client (threat model T29), but only a CAPTCHA stops one person using many addresses. **Wiring blocked until answered**; Supabase Auth checks the token once `auth.captcha` is on. | Before `MEMBER_PORTAL_ENABLED` is turned on in production |
 
 ## Technical decisions for the project owner
 

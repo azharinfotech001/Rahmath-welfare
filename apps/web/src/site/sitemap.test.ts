@@ -30,9 +30,13 @@ describe('buildSitemap', () => {
 })
 
 describe('buildRobots', () => {
-  test('allows crawling and points to the sitemap once indexing is enabled', () => {
+  test('allows crawling except member pages, and points to the sitemap, once indexing is enabled', () => {
     const robots = buildRobots(SITE, true)
-    expect(robots.rules).toEqual({ userAgent: '*', allow: '/' })
+    expect(robots.rules).toEqual({
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/*/portal', '/*/verify/'],
+    })
     expect(robots.sitemap).toBe(`${SITE}/sitemap.xml`)
   })
 
