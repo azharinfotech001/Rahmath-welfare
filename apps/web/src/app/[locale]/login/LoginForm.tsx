@@ -42,6 +42,7 @@ export function LoginForm({ locale, labels }: Props) {
             dir="ltr"
             maxLength={32}
             required
+            defaultValue={state.values?.phone}
             error={state.fieldErrors?.phone}
           />
           <div className="actions">
@@ -62,6 +63,7 @@ export function LoginForm({ locale, labels }: Props) {
             dir="ltr"
             maxLength={12}
             required
+            focusAfterSuccess
             error={state.fieldErrors?.code}
           />
           <div className="actions">

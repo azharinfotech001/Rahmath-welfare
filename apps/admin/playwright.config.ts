@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { defineConfig, devices } from '@playwright/test'
 import { WEB_PORT, WEB_URL } from './e2e/support/portal.ts'
 import { localStack } from './e2e/support/stack.ts'
@@ -50,6 +51,8 @@ export default defineConfig({
         SUPABASE_URL: stack.apiUrl,
         SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
         SUPABASE_SERVICE_ROLE_KEY: stack.serviceRoleKey,
+        // A fresh key each run: nothing to commit, and the counters start over anyway.
+        RATE_LIMIT_SECRET: randomBytes(32).toString('hex'),
       },
     },
   ],

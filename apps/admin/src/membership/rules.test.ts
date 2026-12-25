@@ -172,10 +172,16 @@ describe('documents', () => {
 })
 
 describe('outcomes shown after a decision', () => {
-  it('names each application decision that takes its form off the page', () => {
-    for (const outcome of ['reviewStarted', 'infoRequested', 'approved', 'rejected'] as const) {
-      expect(applicationOutcome(outcome)).toBe(outcome)
-    }
+  it('names each application decision while the application still stands where it put it', () => {
+    expect(applicationOutcome('reviewStarted', 'under_review')).toBe('reviewStarted')
+    expect(applicationOutcome('infoRequested', 'info_required')).toBe('infoRequested')
+    expect(applicationOutcome('approved', 'approved')).toBe('approved')
+    expect(applicationOutcome('rejected', 'rejected')).toBe('rejected')
+  })
+
+  it('says nothing once the application has moved on, as on a reload or a shared link', () => {
+    expect(applicationOutcome('reviewStarted', 'approved')).toBeNull()
+    expect(applicationOutcome('infoRequested', 'under_review')).toBeNull()
   })
 
   it('shows nothing for anything else in the address', () => {
@@ -187,14 +193,16 @@ describe('outcomes shown after a decision', () => {
       'approved ',
       '__proto__',
     ]) {
-      expect(applicationOutcome(value)).toBeNull()
+      expect(applicationOutcome(value, 'approved')).toBeNull()
     }
   })
 
-  it('names the two membership changes and nothing else', () => {
-    expect(memberOutcome('suspended')).toBe('suspended')
-    expect(memberOutcome('reinstated')).toBe('reinstated')
-    expect(memberOutcome('approved')).toBeNull()
-    expect(memberOutcome(undefined)).toBeNull()
+  it('names the two membership changes only while the membership is in that state', () => {
+    expect(memberOutcome('suspended', 'suspended')).toBe('suspended')
+    expect(memberOutcome('reinstated', 'active')).toBe('reinstated')
+    expect(memberOutcome('suspended', 'active')).toBeNull()
+    expect(memberOutcome('reinstated', null)).toBeNull()
+    expect(memberOutcome('approved', 'active')).toBeNull()
+    expect(memberOutcome(undefined, 'active')).toBeNull()
   })
 })

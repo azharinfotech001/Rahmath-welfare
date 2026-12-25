@@ -56,7 +56,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
     )
   }
   const statusChange = memberActions(staff, member)
-  const outcome = memberOutcome(firstParam(query.outcome))
+  const outcome = memberOutcome(firstParam(query.outcome), member.status)
 
   return (
     <div className="stack">

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { formLocale, fromFailure, fromValidationError, readForm, type Translate } from './forms.ts'
+import {
+  consentFromForm,
+  formLocale,
+  fromFailure,
+  fromValidationError,
+  readForm,
+  type Translate,
+} from './forms.ts'
 
 const t: Translate = (key, values) => (values ? `${key} ${JSON.stringify(values)}` : `[${key}]`)
 
@@ -28,6 +35,23 @@ describe('formLocale', () => {
     expect(formLocale(form({ locale: 'ur' }))).toBe('ur')
     expect(formLocale(form({ locale: 'fr' }))).toBe('en')
     expect(formLocale(form({}))).toBe('en')
+  })
+})
+
+describe('consentFromForm', () => {
+  it('reads the declaration version the member saw and the language they read it in', () => {
+    expect(consentFromForm(form({ locale: 'te', consentVersion: 'draft-2026-12-25' }))).toEqual({
+      version: 'draft-2026-12-25',
+      locale: 'te',
+    })
+  })
+
+  it('records nothing when the language or the version is missing or not ours', () => {
+    expect(consentFromForm(form({ locale: 'fr', consentVersion: 'draft-2026-12-25' }))).toBeNull()
+    expect(consentFromForm(form({ consentVersion: 'draft-2026-12-25' }))).toBeNull()
+    expect(consentFromForm(form({ locale: 'en' }))).toBeNull()
+    expect(consentFromForm(form({ locale: 'en', consentVersion: '' }))).toBeNull()
+    expect(consentFromForm(form({ locale: 'en', consentVersion: 'x'.repeat(65) }))).toBeNull()
   })
 })
 

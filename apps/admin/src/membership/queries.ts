@@ -95,7 +95,7 @@ function failed(what: string, cause: unknown): Error {
   return new Error(`Could not load ${what}`, { cause })
 }
 
-/** Staff names for the given user ids; people without a staff profile are left out. */
+/** Staff names for the given user ids (at most 200); people without a staff profile are left out. */
 async function staffNames(
   supabase: AdminSupabase,
   ids: readonly (string | null)[],
@@ -104,10 +104,8 @@ async function staffNames(
   if (people.length === 0) {
     return new Map()
   }
-  const { data, error } = await supabase
-    .from('staff_profiles')
-    .select('user_id, full_name')
-    .in('user_id', people)
+  // Officers cannot read colleagues' staff profiles; this lookup gives them names only.
+  const { data, error } = await supabase.rpc('staff_names', { user_ids: people })
   if (error) {
     throw failed('staff names', error)
   }

@@ -1,3 +1,4 @@
+import { CONSENT_NOTICE_VERSION } from '@rahmath/shared/validation'
 import { Notice } from '@rahmath/ui-web'
 import { getTranslations } from 'next-intl/server'
 import { PageIntro } from '../../../../components/PageIntro.tsx'
@@ -34,10 +35,12 @@ export default async function DeclarationPage({ params }: LocaleParams) {
         {isEditable ? (
           <DeclarationForm
             locale={locale}
+            consentVersion={CONSENT_NOTICE_VERSION}
             labels={{
               agree: t('declaration.agree'),
               submit: t('declaration.submit'),
               working: t('form.working'),
+              fixDetails: t('declaration.fixDetails'),
             }}
           />
         ) : (

@@ -12,6 +12,7 @@ import {
   requireMember,
 } from '../../../portal/data.ts'
 import { PORTAL_ROUTES } from '../../../portal/paths.ts'
+import { Announcement } from '../../../portal/components/Announcement.tsx'
 
 interface Props {
   readonly params: Promise<{ locale: string }>
@@ -53,17 +54,15 @@ export default async function PortalHomePage({ params, searchParams }: Props) {
       <PageIntro title={t('title')} lead={t('lead')} />
       {sent === '1' && application?.reference && (
         <div className="mx-auto max-w-6xl px-4 pt-6">
-          <div role="status" className="feedback">
-            {t('sent', { reference: application.reference })}
-          </div>
+          <Announcement message={t('sent', { reference: application.reference })} />
         </div>
       )}
       {membership && (
         <Section id="membership" title={t('membershipLabel')} tone="white">
           <dl className="grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-6">
             <dt className="font-semibold">{t('memberNoLabel')}</dt>
-            <dd dir="ltr" className="font-mono">
-              {membership.memberNo}
+            <dd className="font-mono">
+              <bdi dir="ltr">{membership.memberNo}</bdi>
             </dd>
             <dt className="font-semibold">{t('membershipLabel')}</dt>
             <dd>{t(`membership.${membership.status}`)}</dd>
@@ -91,8 +90,8 @@ export default async function PortalHomePage({ params, searchParams }: Props) {
               {application.reference && (
                 <>
                   <dt className="font-semibold">{t('referenceLabel')}</dt>
-                  <dd dir="ltr" className="font-mono">
-                    {application.reference}
+                  <dd className="font-mono">
+                    <bdi dir="ltr">{application.reference}</bdi>
                   </dd>
                 </>
               )}

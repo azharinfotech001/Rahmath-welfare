@@ -86,6 +86,7 @@ These accounts should be opened in the society's name, not a developer's.
 | V5 | Supabase organization and plan. The Pro plan with point-in-time recovery is needed for acceptance criterion 15 (backups can be restored). Region: Mumbai (ap-south-1). | Phase 2 hosted environments |
 | V6 | Apple and Google developer accounts as an organization (both need a D-U-N-S number, which takes time to obtain). | Phase 11 |
 | V7 | Push notification keys (Expo push with FCM and APNs). | Phase 11 |
+| V8 | CAPTCHA provider account for sign-in (Cloudflare Turnstile recommended; hCaptcha is the alternative), in the society's name. The portal already limits codes per number and per client (threat model T29), but only a CAPTCHA stops one person using many addresses. **Wiring blocked until answered**; Supabase Auth checks the token once `auth.captcha` is on. | Before `MEMBER_PORTAL_ENABLED` is turned on in production |
 
 ## Technical decisions for the project owner
 

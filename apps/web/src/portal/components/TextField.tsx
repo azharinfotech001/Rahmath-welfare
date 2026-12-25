@@ -13,6 +13,8 @@ interface Props {
   readonly maxLength?: number
   /** Phone numbers, codes and PIN codes read left to right in every language. */
   readonly dir?: 'ltr' | 'auto'
+  /** Takes focus after the form's action succeeds (see FormFeedback). */
+  readonly focusAfterSuccess?: boolean
 }
 
 /** A labelled input whose hint and error are read with it (aria-describedby). */
@@ -28,6 +30,7 @@ export function TextField({
   required,
   maxLength,
   dir,
+  focusAfterSuccess,
 }: Props) {
   const id = useId()
   const hintId = `${id}-hint`
@@ -61,6 +64,7 @@ export function TextField({
         aria-required={type === 'date' && required ? true : undefined}
         maxLength={maxLength}
         dir={dir}
+        data-focus-after-success={focusAfterSuccess ? true : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         className="control"

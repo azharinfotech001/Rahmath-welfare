@@ -2,6 +2,7 @@
 
 import type { Database } from '@rahmath/shared/database'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import {
   EDITABLE_STATUSES,
@@ -16,6 +17,7 @@ import {
   type FormState,
   type Translate,
 } from '../../../../portal/forms.ts'
+import { allowPortalAction, LIMIT_MESSAGE_KEYS } from '../../../../portal/limits.ts'
 import { logServerError } from '../../../../portal/log.ts'
 import { portalPath } from '../../../../portal/paths.ts'
 import { createServiceClient } from '../../../../portal/service.ts'
@@ -36,7 +38,11 @@ const UPLOAD_REFUSALS: Readonly<Record<Extract<UploadCheck, { ok: false }>['reas
   type: 'portal.errors.fileType',
 }
 
-const refuse = (t: Translate, key: string): FormState => ({ status: 'error', message: t(key) })
+const refuse = (
+  t: Translate,
+  key: string,
+  values?: Readonly<Record<string, string>>,
+): FormState => ({ status: 'error', message: t(key), ...(values ? { values } : {}) })
 
 /**
  * Stores one document (ADR-0009). The file's real type comes from its first bytes, never its
@@ -52,14 +58,20 @@ export async function uploadDocument(_state: FormState, formData: FormData): Pro
   if (!kind.success) {
     return refuse(t, 'portal.errors.notFound')
   }
+  // After a refusal the form shows the chosen kind again, so a retry is not filed as another.
+  const kept = { kind: kind.data }
   const file = await checkUpload(formData.get('file'))
   if (!file.ok) {
-    return refuse(t, UPLOAD_REFUSALS[file.reason])
+    return refuse(t, UPLOAD_REFUSALS[file.reason], kept)
   }
   const member = await requireMember(locale)
+  const allowed = await allowPortalAction('upload', member.userId)
+  if (allowed !== 'allowed') {
+    return refuse(t, LIMIT_MESSAGE_KEYS[allowed], kept)
+  }
   const application = await loadApplication(member)
   if (!application || !EDITABLE_STATUSES.has(application.status)) {
-    return refuse(t, 'portal.errors.applicationLocked')
+    return refuse(t, 'portal.errors.applicationLocked', kept)
   }
   const added = await member.supabase.rpc('add_application_document', {
     application_id: application.id,
@@ -73,11 +85,11 @@ export async function uploadDocument(_state: FormState, formData: FormData): Pro
     if (failure.messageKey === 'portal.errors.unexpected') {
       logServerError('add document', added.error)
     }
-    return fromFailure(failure, t)
+    return { ...fromFailure(failure, t), values: kept }
   }
   const stored = await storeAndConfirm(member, added.data, file)
   if (!stored) {
-    return refuse(t, 'portal.errors.unexpected')
+    return refuse(t, 'portal.errors.unexpected', kept)
   }
   revalidatePath(portalPath(locale, 'documents'))
   return { status: 'success', message: t('portal.documents.uploaded') }
@@ -88,6 +100,8 @@ async function storeAndConfirm(
   documentId: string,
   file: Extract<UploadCheck, { ok: true }>,
 ): Promise<boolean> {
+  // Made first: if the service settings are missing, nothing has been created to undo.
+  const service = createServiceClient()
   const row = await member.supabase
     .from('member_documents')
     .select('storage_path')
@@ -98,7 +112,6 @@ async function storeAndConfirm(
     await undoRow(member, documentId)
     return false
   }
-  const service = createServiceClient()
   const upload = await service.storage
     .from(BUCKET)
     .upload(row.data.storage_path, file.content, { contentType: file.mimeType, upsert: false })
@@ -113,7 +126,7 @@ async function storeAndConfirm(
     await undoRow(member, documentId)
     const removed = await service.storage.from(BUCKET).remove([row.data.storage_path])
     if (removed.error) {
-      logServerError('remove unconfirmed file', removed.error)
+      logServerError('remove unconfirmed file', removed.error, { path: row.data.storage_path })
     }
     return false
   }
@@ -139,6 +152,8 @@ export async function removeDocument(_state: FormState, formData: FormData): Pro
     return refuse(t, 'portal.errors.notFound')
   }
   const member = await requireMember(locale)
+  // Made first: if the service settings are missing, the row is still there and nothing is lost.
+  const service = createServiceClient()
   const removed = await member.supabase.rpc('remove_application_document', {
     document_id: documentId.data,
   })
@@ -150,11 +165,13 @@ export async function removeDocument(_state: FormState, formData: FormData): Pro
     return fromFailure(failure, t)
   }
   // The row is gone; the member's file goes with it. A file left behind is unreachable (no row
-  // names it) and is logged for clean-up.
-  const file = await createServiceClient().storage.from(BUCKET).remove([removed.data])
+  // names it); its path (two ids, no personal data) is logged for clean-up.
+  const file = await service.storage.from(BUCKET).remove([removed.data])
   if (file.error) {
-    logServerError('remove document file', file.error)
+    logServerError('remove document file', file.error, { path: removed.data })
   }
   revalidatePath(portalPath(locale, 'documents'))
-  return { status: 'success', message: t('portal.documents.removed') }
+  // The removed document's entry, and the form it was sent from, leave the page: the page says
+  // what happened instead.
+  redirect(`${portalPath(locale, 'documents')}?removed=1`)
 }

@@ -712,6 +712,9 @@
       "noteLabel": "Why it was not accepted",
       "remove": "Remove",
       "removeLabel": "Remove {kind}, uploaded {date}",
+      "confirmRemove": "Remove this document? You can upload it again later.",
+      "confirmYes": "Yes, remove",
+      "keep": "Keep it",
       "next": "Continue to the declaration"
     },
     "declaration": {
@@ -727,6 +730,7 @@
       "point5": "My Aadhaar number is not stored. I have covered it on any Aadhaar copy I uploaded.",
       "point6": "I can ask the society to see or correct my details.",
       "agree": "I have read this declaration and I agree to it.",
+      "fixDetails": "Correct your details",
       "submit": "Send my application"
     },
     "card": {

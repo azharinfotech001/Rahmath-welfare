@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCardSvg, escapeXml, type CardInput } from './card.ts'
+import { buildCardSvg, escapeXml, layoutName, NAME_WIDTH, type CardInput } from './card.ts'
 
 const input: CardInput = {
   fullName: 'Ayesha Begum',
@@ -51,7 +51,9 @@ describe('buildCardSvg', () => {
   it('escapes whatever the member typed as their name', () => {
     const svg = buildCardSvg({ ...input, fullName: '<script>alert(1)</script> & "x"' })
     expect(svg).not.toContain('<script>')
-    expect(svg).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;x&quot;')
+    // Long enough to wrap: each line is escaped.
+    expect(svg).toContain('>&lt;script&gt;alert(1)&lt;/script&gt; &amp;<')
+    expect(svg).toContain('>&quot;x&quot;<')
   })
 
   it('has no scripts, event handlers or external references', () => {
@@ -64,5 +66,49 @@ describe('buildCardSvg', () => {
     expect(svg).toContain('direction="rtl"')
     expect(svg).toContain('>عائشہ بیگم<')
     expect(svg).toMatch(/direction="ltr"[^>]*>RWS-M-000042</)
+  })
+})
+
+describe('layoutName', () => {
+  const widthOf = (line: string, size: number) => line.length * size * 0.62
+
+  it('keeps a short name on one large line', () => {
+    expect(layoutName('Ayesha Begum')).toEqual({
+      fontSize: 38,
+      lines: [{ text: 'Ayesha Begum', isSqueezed: false }],
+    })
+  })
+
+  it('wraps a longer name at a space instead of running under the QR code', () => {
+    const layout = layoutName('Mohammed Abdul Rahman Shareef')
+    expect(layout.lines).toHaveLength(2)
+    expect(layout.lines.map((line) => line.text).join(' ')).toBe('Mohammed Abdul Rahman Shareef')
+    for (const line of layout.lines) {
+      expect(widthOf(line.text, layout.fontSize)).toBeLessThanOrEqual(NAME_WIDTH)
+    }
+  })
+
+  it('fits the longest name the form allows on at most three lines, losing no words', () => {
+    const name = Array.from({ length: 20 }, (_, index) => `Name${index}`)
+      .join(' ')
+      .slice(0, 120)
+    const layout = layoutName(name)
+    expect(layout.fontSize).toBe(24)
+    expect(layout.lines.length).toBeLessThanOrEqual(3)
+    expect(layout.lines.map((line) => line.text).join(' ')).toBe(name)
+    expect(layout.lines.at(-1)?.isSqueezed).toBe(true)
+  })
+
+  it('squeezes one word too long for any line rather than cutting it', () => {
+    const layout = layoutName('A'.repeat(60))
+    expect(layout.lines).toEqual([{ text: 'A'.repeat(60), isSqueezed: true }])
+  })
+
+  it('squeezes the drawn line to the free width, in both directions', () => {
+    for (const direction of ['ltr', 'rtl'] as const) {
+      const svg = buildCardSvg({ ...input, direction, fullName: 'A'.repeat(60) })
+      expect(svg).toContain(`textLength="${NAME_WIDTH}" lengthAdjust="spacingAndGlyphs"`)
+    }
+    expect(buildCardSvg(input)).not.toContain('textLength')
   })
 })

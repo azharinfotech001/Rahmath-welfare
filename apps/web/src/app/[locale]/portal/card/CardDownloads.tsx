@@ -14,6 +14,8 @@ interface Props {
 
 /** Twice the card's own size, so the PNG prints sharply. */
 const PNG_SCALE = 2
+/** Some Android browsers read the file after click() returns; revoking at once cancels it. */
+const REVOKE_AFTER_MS = 60_000
 
 /**
  * The PNG is drawn in the browser from the same SVG (ADR-0009): the server never needs an
@@ -21,9 +23,11 @@ const PNG_SCALE = 2
  */
 export function CardDownloads({ imageUrl, fileName, labels }: Props) {
   const [failed, setFailed] = useState(false)
+  const [isDrawing, setIsDrawing] = useState(false)
 
   async function downloadPng() {
     setFailed(false)
+    setIsDrawing(true)
     try {
       const response = await fetch(imageUrl, { cache: 'no-store' })
       if (!response.ok) throw new Error(`card ${response.status}`)
@@ -45,12 +49,15 @@ export function CardDownloads({ imageUrl, fileName, labels }: Props) {
         link.href = pngUrl
         link.download = `${fileName}.png`
         link.click()
-        URL.revokeObjectURL(pngUrl)
+        setTimeout(() => URL.revokeObjectURL(pngUrl), REVOKE_AFTER_MS)
       } finally {
         URL.revokeObjectURL(svgUrl)
       }
     } catch {
+      // Any failure has the same answer for the member: download the SVG instead.
       setFailed(true)
+    } finally {
+      setIsDrawing(false)
     }
   }
 
@@ -60,7 +67,13 @@ export function CardDownloads({ imageUrl, fileName, labels }: Props) {
         <a href={`${imageUrl}?download=1`} download={`${fileName}.svg`} className="btn btn-primary">
           {labels.downloadSvg}
         </a>
-        <button type="button" onClick={downloadPng} className="btn btn-secondary">
+        <button
+          type="button"
+          onClick={downloadPng}
+          disabled={isDrawing}
+          aria-disabled={isDrawing}
+          className="btn btn-secondary"
+        >
           {labels.downloadPng}
         </button>
       </div>

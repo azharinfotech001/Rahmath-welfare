@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isPortalPath, isVerifyPath, portalPath, verifyPath, verifyTokenOf } from './paths.ts'
+import {
+  isCardImagePath,
+  isPortalPath,
+  isVerifyPath,
+  portalPath,
+  verifyPath,
+  verifyTokenOf,
+} from './paths.ts'
 
 const TOKEN = '0123456789abcdef0123456789abcdef'
 
@@ -25,6 +32,16 @@ describe('portal paths', () => {
       expect(isPortalPath(path)).toBe(false)
     },
   )
+})
+
+describe('card image path', () => {
+  it('is the card image in each language and nothing else', () => {
+    expect(isCardImagePath('/en/portal/card/image')).toBe(true)
+    expect(isCardImagePath('/ur/portal/card/image')).toBe(true)
+    expect(isCardImagePath('/en/portal/card')).toBe(false)
+    expect(isCardImagePath('/fr/portal/card/image')).toBe(false)
+    expect(isCardImagePath('/en/portal/card/image/')).toBe(false)
+  })
 })
 
 describe('card check paths', () => {

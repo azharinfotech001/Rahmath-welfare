@@ -4,12 +4,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { requirePortal } from './supabase.ts'
 
 /**
- * The service-role client. It bypasses RLS, so it does exactly three things, each after the
- * member's own call has already been checked by the database (ADR-0009):
+ * The service-role client. It bypasses RLS, so it does exactly four things, each limited by a
+ * database function or after the member's own call has already been checked (ADR-0009):
  * - store an upload at the path add_application_document returned, then confirm it
  *   (public.confirm_document_upload, service role only);
  * - remove the stored file of a document the member removed;
  * - check a card for the public QR page (public.verify_member_card, rate-limited).
+ * - count sign-in, upload and save attempts (public.allow_portal_action, keyed hashes only).
  * `server-only` keeps this module, and the key, out of every browser bundle.
  */
 export function createServiceClient(): SupabaseClient<Database> {

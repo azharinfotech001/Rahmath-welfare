@@ -148,26 +148,42 @@ export function documentResponseHeaders(mimeType: DocumentMimeType): Record<stri
 /**
  * Decisions that take their own form off the page (the application or membership moves on), so
  * the action reloads the page with `?outcome=` and the page says what happened. Only these
- * values are ever shown; anything else in the address shows nothing.
+ * values are ever shown, and only while the record is still where the decision put it, so a
+ * reload or a shared link later does not report a decision that has since been overtaken.
  */
-export const APPLICATION_OUTCOMES = [
-  'reviewStarted',
-  'infoRequested',
-  'approved',
-  'rejected',
-] as const
-export type ApplicationOutcome = (typeof APPLICATION_OUTCOMES)[number]
+export const APPLICATION_OUTCOMES = {
+  reviewStarted: 'under_review',
+  infoRequested: 'info_required',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const satisfies Readonly<Record<string, ApplicationStatus>>
+export type ApplicationOutcome = keyof typeof APPLICATION_OUTCOMES
 
-export const MEMBER_OUTCOMES = ['suspended', 'reinstated'] as const
-export type MemberOutcome = (typeof MEMBER_OUTCOMES)[number]
+export const MEMBER_OUTCOMES = {
+  suspended: 'suspended',
+  reinstated: 'active',
+} as const satisfies Readonly<Record<string, MembershipStatus>>
+export type MemberOutcome = keyof typeof MEMBER_OUTCOMES
 
-const pick = <T extends string>(allowed: readonly T[], value: string | undefined): T | null =>
-  allowed.find((candidate) => candidate === value) ?? null
-
-export function applicationOutcome(value: string | undefined): ApplicationOutcome | null {
-  return pick(APPLICATION_OUTCOMES, value)
+function pick<K extends string>(
+  outcomes: Readonly<Record<K, string>>,
+  value: string | undefined,
+  status: string | null,
+): K | null {
+  const key = (Object.keys(outcomes) as K[]).find((candidate) => candidate === value)
+  return key !== undefined && outcomes[key] === status ? key : null
 }
 
-export function memberOutcome(value: string | undefined): MemberOutcome | null {
-  return pick(MEMBER_OUTCOMES, value)
+export function applicationOutcome(
+  value: string | undefined,
+  status: ApplicationStatus,
+): ApplicationOutcome | null {
+  return pick(APPLICATION_OUTCOMES, value, status)
+}
+
+export function memberOutcome(
+  value: string | undefined,
+  status: MembershipStatus | null,
+): MemberOutcome | null {
+  return pick(MEMBER_OUTCOMES, value, status)
 }

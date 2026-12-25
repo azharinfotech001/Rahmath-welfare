@@ -1,18 +1,23 @@
 'use server'
 
-import { CONSENT_NOTICE_VERSION } from '@rahmath/shared/validation'
 import { redirect } from 'next/navigation'
 import { EDITABLE_STATUSES, loadApplication, requireMember } from '../../../../portal/data.ts'
 import { portalFailure } from '../../../../portal/errors.ts'
-import { formLocale, fromFailure, type FormState } from '../../../../portal/forms.ts'
+import {
+  consentFromForm,
+  formLocale,
+  fromFailure,
+  type FormState,
+} from '../../../../portal/forms.ts'
 import { logServerError } from '../../../../portal/log.ts'
 import { portalPath } from '../../../../portal/paths.ts'
 import { translator } from '../../../../portal/translate.ts'
 
 /**
- * Sends the application. The database records consent to the declaration version shown here
- * (draft until the lawyer approves it, L7), in the language it was read in, issues the
- * reference, and refuses if no identity document is uploaded or an upload did not finish.
+ * Sends the application. The database records consent to the declaration version the page
+ * showed (draft until the lawyer approves it, L7), in the language it was read in, refuses a
+ * version that has changed since, issues the reference, and refuses if no identity document is
+ * uploaded or an upload did not finish.
  */
 export async function submitApplication(_state: FormState, formData: FormData): Promise<FormState> {
   const locale = formLocale(formData)
@@ -24,6 +29,10 @@ export async function submitApplication(_state: FormState, formData: FormData): 
       fieldErrors: { agree: t('portal.errors.consentRequired') },
     }
   }
+  const consent = consentFromForm(formData)
+  if (!consent) {
+    return { status: 'error', message: t('portal.errors.consentChanged') }
+  }
   const member = await requireMember(locale)
   const application = await loadApplication(member)
   if (!application || !EDITABLE_STATUSES.has(application.status)) {
@@ -31,8 +40,8 @@ export async function submitApplication(_state: FormState, formData: FormData): 
   }
   const { error } = await member.supabase.rpc('submit_membership_application', {
     application_id: application.id,
-    consent_version: CONSENT_NOTICE_VERSION,
-    consent_locale: locale,
+    consent_version: consent.version,
+    consent_locale: consent.locale,
   })
   if (error) {
     const failure = portalFailure(error)

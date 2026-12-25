@@ -16,7 +16,14 @@ export function describeError(error: unknown): LoggedError {
   return { message: String(error) }
 }
 
-/** A server log line for a failure the member only sees as "something went wrong". */
-export function logServerError(context: string, error: unknown): void {
-  console.error(`[web] ${context}`, describeError(error))
+/**
+ * A server log line for a failure the member only sees as "something went wrong". `ids` is for
+ * identifiers someone must act on (a storage path made of two ids); never personal data.
+ */
+export function logServerError(
+  context: string,
+  error: unknown,
+  ids?: Readonly<Record<string, string>>,
+): void {
+  console.error(`[web] ${context}`, { ...describeError(error), ...ids })
 }

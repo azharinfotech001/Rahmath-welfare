@@ -24,7 +24,8 @@ export function PortalNav({ label, links }: Props) {
               <Link
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={isCurrent ? 'font-bold text-navy' : 'text-emerald'}
+                // 44 px tall, like the site's other tap targets.
+                className={`inline-block py-2.5 ${isCurrent ? 'font-bold text-navy' : 'text-emerald'}`}
               >
                 {links[key]}
               </Link>

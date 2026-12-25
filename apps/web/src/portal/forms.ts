@@ -37,6 +37,28 @@ export function formLocale(formData: FormData): Locale {
   return typeof value === 'string' && isLocale(value) ? value : 'en'
 }
 
+const MAX_CONSENT_VERSION_LENGTH = 64
+
+/**
+ * The declaration the member agreed to: the version the page showed (a hidden field), and the
+ * language it was read in. Unlike formLocale there is no fallback: consent is never recorded in
+ * a language or version the member was not shown. The database refuses a version that is no
+ * longer current.
+ */
+export function consentFromForm(
+  formData: FormData,
+): { readonly version: string; readonly locale: Locale } | null {
+  const locale = formData.get('locale')
+  const version = formData.get('consentVersion')
+  if (typeof locale !== 'string' || !isLocale(locale) || typeof version !== 'string') {
+    return null
+  }
+  if (version.length === 0 || version.length > MAX_CONSENT_VERSION_LENGTH) {
+    return null
+  }
+  return { version, locale }
+}
+
 function withValues(
   state: FormState,
   values: Readonly<Record<string, string | undefined>> | undefined,

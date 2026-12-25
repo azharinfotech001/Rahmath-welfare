@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getEnvironment } from './env.ts'
 import { routing } from './i18n/routing.ts'
 import { getPortalEnvironment } from './portal/env.ts'
-import { isPortalPath, isVerifyPath } from './portal/paths.ts'
+import { isCardImagePath, isPortalPath, isVerifyPath } from './portal/paths.ts'
 import { readSession, type RequestSession } from './portal/session.ts'
 import { isKnownPath, ROUTES } from './site/routes.ts'
 import { buildContentSecurityPolicy, createNonce } from '@rahmath/shared/security'
@@ -32,9 +32,18 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const isMemberArea = isPortal || isVerifyPath(pathname)
   const needsSession = portal.enabled && (isPortal || isLoginPath(pathname))
   const session = needsSession ? await readSession(request, portal) : null
+  const isCardImage = isCardImagePath(pathname)
   if (session && isPortal && !session.isSignedIn) {
-    const login = NextResponse.redirect(new URL(loginPathFor(pathname), request.url))
-    return withSession(login, session)
+    // The card image is fetched and downloaded as a file: a redirect would save the login page
+    // as the card. A form submission goes on to its action, whose own check sends the member
+    // to log in; redirecting it here would resend the whole form (a 5 MB file) to that page.
+    if (isCardImage) {
+      return withSession(new NextResponse(null, { status: 401, headers: PRIVATE_HEADERS }), session)
+    }
+    if (!request.headers.has('next-action')) {
+      const login = NextResponse.redirect(new URL(loginPathFor(pathname), request.url))
+      return withSession(login, session)
+    }
   }
 
   const nonce = createNonce()
@@ -48,7 +57,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const routed = handleI18nRouting(new NextRequest(request, { headers }))
   const isKnown = isKnownPath(pathname) || (portal.enabled && isMemberArea)
   const response = routed.status < 300 && !isKnown ? renderNotFound(routed, request) : routed
-  response.headers.set('Content-Security-Policy', policy)
+  // The card image route sends its own policy (`default-src 'none'; sandbox`), which this page
+  // policy would replace.
+  if (!isCardImage) {
+    response.headers.set('Content-Security-Policy', policy)
+  }
   if (isMemberArea) {
     for (const [name, value] of Object.entries(PRIVATE_HEADERS)) {
       response.headers.set(name, value)

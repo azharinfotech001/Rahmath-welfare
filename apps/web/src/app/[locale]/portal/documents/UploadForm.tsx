@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useId, useState, type FormEvent } from 'react'
+import { useActionState, useId, useMemo, useState, type FormEvent } from 'react'
 import { FormFeedback } from '../../../../portal/components/FormFeedback.tsx'
 import { SubmitButton } from '../../../../portal/components/SubmitButton.tsx'
 import { IDLE, type FormState } from '../../../../portal/forms.ts'
@@ -40,7 +40,11 @@ export function UploadForm({ locale, labels }: Props) {
     }
   }
 
-  const shown: FormState = tooLarge ? { status: 'error', message: labels.tooLarge } : state
+  // Memoised: FormFeedback moves focus whenever the state it is given changes.
+  const shown: FormState = useMemo(
+    () => (tooLarge ? { status: 'error', message: labels.tooLarge } : state),
+    [tooLarge, labels.tooLarge, state],
+  )
   return (
     <form action={action} onSubmit={checkSize} className="grid max-w-xl gap-5">
       <input type="hidden" name="locale" value={locale} />
@@ -49,7 +53,14 @@ export function UploadForm({ locale, labels }: Props) {
         <label htmlFor={kindId} className="field-label">
           {labels.kindLabel}
         </label>
-        <select id={kindId} name="kind" defaultValue="identity_proof" className="control">
+        {/* Keyed on the kept value: React resets the form after each submission. */}
+        <select
+          key={state.values?.kind ?? 'identity_proof'}
+          id={kindId}
+          name="kind"
+          defaultValue={state.values?.kind ?? 'identity_proof'}
+          className="control"
+        >
           {labels.kinds.map(([value, label]) => (
             <option key={value} value={value}>
               {label}

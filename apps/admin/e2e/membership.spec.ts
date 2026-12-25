@@ -3,10 +3,10 @@ import { APPLICANT, DEMO } from './support/accounts.ts'
 import { memberCardToken, signInToPortal, webPath } from './support/portal.ts'
 import { enrolAuthenticator, expectAccessible, signIn } from './support/session.ts'
 
-// Phase 3 journey across both apps: an applicant registers in the member portal, a membership
-// officer reviews the documents and approves, the card's QR check says active, and suspension
-// turns it to not active. Needs a fresh seed (`pnpm db:reset`): the applicant can join once.
-// Each test walks a whole stage of the journey, so each gets longer than the default 30 s.
+// Phase 3 journey across both apps: an applicant registers in the member portal; a membership
+// officer opens the document, asks for more information, verifies and approves; the card's QR
+// check says active, and suspension turns it to not active. Needs a fresh seed (`pnpm db:reset`):
+// the applicant can join once. Each test walks a whole stage, so each gets more than 30 s.
 test.describe.configure({ mode: 'serial', timeout: 60_000 })
 
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
@@ -95,7 +95,7 @@ test('an applicant signs in with their mobile number and sends an application', 
   await expect(applicant.getByText('Sent: waiting for a membership officer')).toBeVisible()
 })
 
-test('a membership officer opens the document, verifies it and approves', async () => {
+test('a membership officer opens the document, asks for more information, verifies and approves', async () => {
   await signIn(officer, DEMO.membershipOfficer.email)
   await enrolAuthenticator(officer)
   await officer.getByRole('link', { name: 'Applications' }).click()
@@ -124,7 +124,40 @@ test('a membership officer opens the document, verifies it and approves', async 
     "default-src 'none'; frame-ancestors 'none'",
   )
   expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-')
+  // Without a staff session the same address gives sign-in, never the file.
+  const signedOut = await scanner.request.get(new URL(href ?? '', officer.url()).toString(), {
+    maxRedirects: 0,
+  })
+  expect(signedOut.status()).toBe(303)
+  expect(signedOut.headers()['location']).toContain('/sign-in')
+  expect((await signedOut.body()).includes(Buffer.from('%PDF-'))).toBe(false)
 
+  await officer.getByRole('button', { name: 'Start review' }).click()
+  await expect(officer.getByText('The review has started.', { exact: true })).toBeVisible()
+
+  // The officer asks for more information; the applicant reads the request, answers and sends again.
+  const request = officer.getByRole('region', { name: 'Ask the applicant for more information' })
+  await request.getByLabel('Reason').fill('DEMO e2e: please confirm your occupation')
+  await request.getByRole('button', { name: 'Send request' }).click()
+  await expect(
+    officer.getByText('The request was sent to the applicant.', { exact: true }),
+  ).toBeVisible()
+
+  await applicant.goto(webPath('/en/portal'))
+  await expect(applicant.getByText('The society needs more information from you')).toBeVisible()
+  await expect(applicant.getByText('DEMO e2e: please confirm your occupation')).toBeVisible()
+  await applicant.getByRole('link', { name: 'Update your application' }).click()
+  await applicant.getByLabel('Occupation', { exact: true }).fill('Tailor (own shop)')
+  await applicant.getByRole('button', { name: 'Save and continue' }).click()
+  await applicant.getByRole('link', { name: 'Continue to the declaration' }).click()
+  await applicant.getByLabel('I have read this declaration and I agree to it.').check()
+  await applicant.getByRole('button', { name: 'Send my application' }).click()
+  await expect(applicant.getByText('Sent: waiting for a membership officer')).toBeVisible()
+
+  // Reloaded, the officer's page no longer reports the request: the application has moved on.
+  await officer.reload()
+  await expect(officer.getByText('The request was sent to the applicant.')).toHaveCount(0)
+  await expect(officer.getByRole('main')).toContainText('Tailor (own shop)')
   await officer.getByRole('button', { name: 'Start review' }).click()
   await expect(officer.getByText('The review has started.', { exact: true })).toBeVisible()
   await officer.getByRole('button', { name: 'Verify', exact: true }).click()
@@ -137,6 +170,10 @@ test('a membership officer opens the document, verifies it and approves', async 
   expect(memberNo).not.toBe('')
   await expect(officer.getByRole('region', { name: 'History' })).toContainText(
     'Application approved',
+  )
+  // Officers cannot read colleagues' staff profiles, but History still names who acted.
+  await expect(officer.getByRole('region', { name: 'History' })).toContainText(
+    DEMO.membershipOfficer.name,
   )
 })
 

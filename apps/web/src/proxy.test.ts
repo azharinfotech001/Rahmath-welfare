@@ -136,6 +136,35 @@ describe('proxy and the member portal', () => {
     expect(response.headers.get('content-security-policy')).toContain("'nonce-")
   })
 
+  test('leaves the card image its own stricter policy', async () => {
+    enable()
+    session.current = { isSignedIn: true, cookies: [], headers: {} }
+    const response = await get('/en/portal/card/image')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-security-policy')).toBeNull()
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  test('answers a signed-out request for the card image with 401, not the login page', async () => {
+    enable()
+    const response = await get('/te/portal/card/image')
+    expect(response.status).toBe(401)
+    expect(response.headers.get('location')).toBeNull()
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  test('lets a signed-out form submission reach its action, which sends the member to log in', async () => {
+    enable()
+    const response = await proxy(
+      new NextRequest(new URL('/en/portal/documents', SITE), {
+        method: 'POST',
+        headers: { 'next-action': 'abc123' },
+      }),
+    )
+    expect(response.status).toBe(200)
+    expect(response.headers.get('location')).toBeNull()
+  })
+
   test('refreshes the session on the login page but never redirects from it', async () => {
     enable()
     const response = await get('/te/login')

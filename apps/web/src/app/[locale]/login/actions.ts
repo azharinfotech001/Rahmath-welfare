@@ -4,6 +4,7 @@ import { indianMobileSchema, memberOtpSchema } from '@rahmath/shared/validation'
 import { redirect } from 'next/navigation'
 import { otpErrorKey } from '../../../portal/errors.ts'
 import { formLocale } from '../../../portal/forms.ts'
+import { allowPortalAction, LIMIT_MESSAGE_KEYS } from '../../../portal/limits.ts'
 import { logServerError } from '../../../portal/log.ts'
 import { portalPath } from '../../../portal/paths.ts'
 import { createClient } from '../../../portal/supabase.ts'
@@ -11,6 +12,8 @@ import { translator } from '../../../portal/translate.ts'
 import { LOGIN_START, type LoginState } from './state.ts'
 
 const VISIBLE_DIGITS = 4
+/** The phone field's maxLength; anything longer is not kept. */
+const MAX_PHONE_INPUT = 32
 
 /** "+91 •••••• 3210": enough for the member to recognise their number on a shared screen. */
 function maskPhone(phone: string): string {
@@ -32,14 +35,23 @@ export async function loginAction(_state: LoginState, formData: FormData): Promi
   if (intent === 'verify') {
     return verifyCode(formData, t, locale)
   }
-  const phone = indianMobileSchema.safeParse(formData.get('phone'))
+  const raw = formData.get('phone')
+  // After any refusal the number is shown again, so the member only corrects it or retries.
+  const values = { phone: typeof raw === 'string' ? raw.slice(0, MAX_PHONE_INPUT) : undefined }
+  const phone = indianMobileSchema.safeParse(raw)
   if (!phone.success) {
     return {
       status: 'error',
       step: 'phone',
       message: t('portal.form.fixErrors'),
       fieldErrors: { phone: t('validation.mobile.invalid') },
+      values,
     }
+  }
+  // Our own limits first: Supabase Auth sees every request from this server's one address.
+  const allowed = await allowPortalAction('send_code', phone.data)
+  if (allowed !== 'allowed') {
+    return { status: 'error', step: 'phone', message: t(LIMIT_MESSAGE_KEYS[allowed]), values }
   }
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithOtp({
@@ -48,7 +60,7 @@ export async function loginAction(_state: LoginState, formData: FormData): Promi
   })
   if (error) {
     logServerError('send sign-in code', error)
-    return { status: 'error', step: 'phone', message: t(otpErrorKey(error)) }
+    return { status: 'error', step: 'phone', message: t(otpErrorKey(error)), values }
   }
   return {
     status: 'success',
@@ -75,6 +87,15 @@ async function verifyCode(
       phone: phone.data,
       message: t('portal.form.fixErrors'),
       fieldErrors: { code: t('validation.membership.otp') },
+    }
+  }
+  const allowed = await allowPortalAction('check_code', phone.data)
+  if (allowed !== 'allowed') {
+    return {
+      status: 'error',
+      step: 'code',
+      phone: phone.data,
+      message: t(LIMIT_MESSAGE_KEYS[allowed]),
     }
   }
   const supabase = await createClient()

@@ -12,6 +12,7 @@ import {
   readForm,
   type FormState,
 } from '../../../../portal/forms.ts'
+import { allowPortalAction, LIMIT_MESSAGE_KEYS } from '../../../../portal/limits.ts'
 import { logServerError } from '../../../../portal/log.ts'
 import { portalPath } from '../../../../portal/paths.ts'
 import { translator } from '../../../../portal/translate.ts'
@@ -40,6 +41,10 @@ export async function saveDetails(_state: FormState, formData: FormData): Promis
     return fromValidationError(parsed.error, t, values)
   }
   const member = await requireMember(locale)
+  const allowed = await allowPortalAction('save', member.userId)
+  if (allowed !== 'allowed') {
+    return fromFailure({ messageKey: LIMIT_MESSAGE_KEYS[allowed] }, t, values)
+  }
   const details = parsed.data
   const { error } = await member.supabase.rpc('save_membership_application', {
     full_name: details.fullName,

@@ -26,6 +26,15 @@ export function isPortalPath(pathname: string): boolean {
   return PORTAL_PATHS.has(pathname)
 }
 
+const CARD_IMAGE_PATHS: ReadonlySet<string> = new Set(
+  LOCALES.map((locale) => portalPath(locale, 'cardImage')),
+)
+
+/** The member's card as an image: a file, not a page, with its own stricter policy. */
+export function isCardImagePath(pathname: string): boolean {
+  return CARD_IMAGE_PATHS.has(pathname)
+}
+
 /** Card tokens are 16 random bytes in lower-case hex (private.member_cards). */
 const TOKEN_PATTERN = /^[0-9a-f]{32}$/
 const VERIFY_PATTERN = new RegExp(`^/(?:${LOCALES.join('|')})/verify/([0-9a-f]{32})$`)

@@ -69,7 +69,7 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
   }
 
   const actions = applicationActions(staff, application)
-  const outcome = applicationOutcome(firstParam(query.outcome))
+  const outcome = applicationOutcome(firstParam(query.outcome), application.status)
   const ids = { applicationId: application.id }
   const date = (value: string) => formatDate(value, locale as Locale, 'short')
   const isReadOnly =
