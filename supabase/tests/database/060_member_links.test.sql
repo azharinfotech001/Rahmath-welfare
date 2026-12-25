@@ -13,8 +13,8 @@ select set_config('test.dave_member', (select id::text from public.members where
 
 select throws_ok(
   format($$insert into public.membership_applications (reference, applicant_id, status, full_name, submitted_at,
-           reviewed_by, reviewed_at, member_id)
-         values ('APP/2026-27/900001', %L, 'approved', 'TEST dave', now(), %L, now(), %L)$$,
+           reviewed_by, reviewed_at, member_id, mobile_number)
+         values ('RWS-A-2026-900001', %L, 'approved', 'TEST dave', now(), %L, now(), %L, '+919000900001')$$,
     tests.user_id('dave'), tests.user_id('fixture_officer'), current_setting('test.carol_member')),
   '23503', null, 'an application cannot point at another person''s member record');
 
@@ -32,8 +32,8 @@ select throws_ok(
   '23503', null, 'a document cannot be attached to another person''s application');
 
 select throws_ok(
-  format($$insert into public.membership_applications (reference, applicant_id, status, full_name, submitted_at)
-         values ('APP/2026-27/900002', %L, 'rejected', 'TEST erin', now())$$, tests.user_id('erin')),
+  format($$insert into public.membership_applications (reference, applicant_id, status, full_name, submitted_at, mobile_number)
+         values ('RWS-A-2026-900002', %L, 'rejected', 'TEST erin', now(), '+919000900002')$$, tests.user_id('erin')),
   '23514', null, 'a decided application always names its reviewer');
 
 select throws_ok(

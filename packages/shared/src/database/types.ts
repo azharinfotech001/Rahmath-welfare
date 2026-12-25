@@ -82,6 +82,31 @@ export type Database = {
           },
         ]
       }
+      document_access_log: {
+        Row: {
+          accessed_at: string
+          accessed_by: string
+          document_id: string
+          id: number
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessed_at?: string
+          accessed_by: string
+          document_id: string
+          id?: never
+          owner_id: string
+        }
+        Update: {
+          accessed_at?: string
+          accessed_by?: string
+          document_id?: string
+          id?: never
+          owner_id?: string
+        }
+        Relationships: []
+      }
       member_documents: {
         Row: {
           application_id: string | null
@@ -215,9 +240,11 @@ export type Database = {
           date_of_birth: string | null
           decision_reason: string | null
           district: string | null
+          email: string | null
           full_name: string
           id: string
           member_id: string | null
+          mobile_number: string | null
           occupation: string | null
           pin_code: string | null
           reference: string | null
@@ -235,9 +262,11 @@ export type Database = {
           date_of_birth?: string | null
           decision_reason?: string | null
           district?: string | null
+          email?: string | null
           full_name: string
           id?: string
           member_id?: string | null
+          mobile_number?: string | null
           occupation?: string | null
           pin_code?: string | null
           reference?: string | null
@@ -254,9 +283,11 @@ export type Database = {
           date_of_birth?: string | null
           decision_reason?: string | null
           district?: string | null
+          email?: string | null
           full_name?: string
           id?: string
           member_id?: string | null
+          mobile_number?: string | null
           occupation?: string | null
           pin_code?: string | null
           reference?: string | null
@@ -286,6 +317,65 @@ export type Database = {
             columns: ['reviewed_by']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      membership_events: {
+        Row: {
+          actor_id: string
+          application_id: string | null
+          event: string
+          from_status: string
+          id: number
+          membership_id: string | null
+          occurred_at: string
+          reason: string | null
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          application_id?: string | null
+          event: string
+          from_status: string
+          id?: never
+          membership_id?: string | null
+          occurred_at?: string
+          reason?: string | null
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          application_id?: string | null
+          event?: string
+          from_status?: string
+          id?: never
+          membership_id?: string | null
+          occurred_at?: string
+          reason?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'membership_events_actor_id_fkey'
+            columns: ['actor_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'membership_events_application_id_fkey'
+            columns: ['application_id']
+            isOneToOne: false
+            referencedRelation: 'membership_applications'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'membership_events_membership_id_fkey'
+            columns: ['membership_id']
+            isOneToOne: false
+            referencedRelation: 'memberships'
             referencedColumns: ['id']
           },
         ]
@@ -729,6 +819,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_application_document: {
+        Args: {
+          application_id: string
+          kind: Database['public']['Enums']['document_kind']
+          mime_type: string
+          sha256: string
+          size_bytes: number
+        }
+        Returns: string
+      }
+      approve_membership_application: { Args: { application_id: string }; Returns: string }
       approve_setting_change: { Args: { reason: string; request_id: string }; Returns: undefined }
       approve_super_admin_change: {
         Args: { approval_reason: string; request_id: string }
@@ -746,6 +847,7 @@ export type Database = {
         }
         Returns: string
       }
+      log_document_access: { Args: { document_id: string }; Returns: string }
       mark_notification_read: { Args: { notification_id: string }; Returns: undefined }
       member_directory: {
         Args: Record<PropertyKey, never>
@@ -756,9 +858,28 @@ export type Database = {
           membership_status: Database['public']['Enums']['membership_status']
         }[]
       }
+      my_membership_card: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          card_token: string
+          full_name: string
+          member_no: string
+          membership_status: Database['public']['Enums']['membership_status']
+          started_on: string
+        }[]
+      }
+      reject_membership_application: {
+        Args: { application_id: string; reason: string }
+        Returns: undefined
+      }
       reject_setting_change: { Args: { reason: string; request_id: string }; Returns: undefined }
       reject_super_admin_change: {
         Args: { rejection_reason: string; request_id: string }
+        Returns: undefined
+      }
+      remove_application_document: { Args: { document_id: string }; Returns: string }
+      request_membership_information: {
+        Args: { application_id: string; reason: string }
         Returns: undefined
       }
       request_setting_change: {
@@ -777,6 +898,14 @@ export type Database = {
         }
         Returns: string
       }
+      review_member_document: {
+        Args: {
+          decision: Database['public']['Enums']['document_status']
+          document_id: string
+          note: string
+        }
+        Returns: undefined
+      }
       revoke_role: {
         Args: {
           revocation_reason: string
@@ -785,9 +914,38 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_membership_application: {
+        Args: {
+          address_line: string
+          date_of_birth: string
+          district: string
+          email: string
+          full_name: string
+          occupation: string
+          pin_code: string
+        }
+        Returns: string
+      }
+      set_membership_status: {
+        Args: {
+          member_id: string
+          new_status: Database['public']['Enums']['membership_status']
+          reason: string
+        }
+        Returns: undefined
+      }
       set_staff_active: {
         Args: { change_reason: string; make_active: boolean; target_user: string }
         Returns: undefined
+      }
+      start_membership_review: { Args: { application_id: string }; Returns: undefined }
+      submit_membership_application: {
+        Args: {
+          application_id: string
+          consent_locale: Database['public']['Enums']['locale_code']
+          consent_version: string
+        }
+        Returns: string
       }
       update_my_profile: {
         Args: { new_display_name: string; new_locale: Database['public']['Enums']['locale_code'] }
