@@ -28,6 +28,18 @@
       "designation": "Keep the designation to 120 characters or fewer.",
       "role": "Choose one of the listed roles.",
       "invalidRequest": "This request was not valid. Reload the page and try again."
+    },
+    "membership": {
+      "fullName": "Enter your full name (2 to 120 characters).",
+      "dateOfBirth": "Enter your date of birth.",
+      "adult": "You must be 18 or older to apply.",
+      "addressLine": "Enter your address (5 to 300 characters).",
+      "district": "Choose your district in Telangana.",
+      "pinCode": "Enter your 6-digit Telangana PIN code. It starts with 50.",
+      "occupation": "Enter your occupation (2 to 120 characters).",
+      "email": "Enter a valid email address, or leave it empty.",
+      "otp": "Enter the six-digit code from the SMS.",
+      "reason": "Give a reason of 3 to 1000 characters."
     }
   },
   "nav": {
@@ -218,6 +230,14 @@
     "terms": {
       "title": "Terms of use",
       "description": "The terms for using the Rahmath Welfare Society website and member services."
+    },
+    "portal": {
+      "title": "My membership",
+      "description": "Your Rahmath Welfare Society membership account."
+    },
+    "verify": {
+      "title": "Membership check",
+      "description": "Check a Rahmath Welfare Society membership card."
     }
   },
   "errors": {
@@ -411,6 +431,234 @@
       "title": "Something went wrong",
       "body": "This page could not be shown. Please try again.",
       "retry": "Try again"
+    }
+  },
+  "portal": {
+    "nav": {
+      "label": "Member account",
+      "home": "My membership",
+      "application": "Your details",
+      "documents": "Documents",
+      "declaration": "Declaration",
+      "card": "Membership card",
+      "signOut": "Sign out"
+    },
+    "form": {
+      "working": "Please wait…",
+      "fixErrors": "Please correct the fields marked below.",
+      "optional": "Optional"
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again in a moment.",
+      "forbidden": "You are not allowed to do that. Sign in again and try once more.",
+      "specialCharacters": "Remove the special characters from your details.",
+      "mobileRequired": "Sign in with your mobile number to apply.",
+      "alreadyMember": "You are already a member of the society.",
+      "applicationExists": "You already have an application. Continue that one instead.",
+      "applicationLocked": "Your application is with the society, so it cannot be changed now.",
+      "notFound": "That could not be found. Reload the page and try again.",
+      "fileMissing": "Choose a file to upload.",
+      "fileType": "Only JPEG, PNG and PDF files can be uploaded. The file you chose is not one of these.",
+      "fileEmpty": "The file you chose is empty.",
+      "fileTooLarge": "Files must be 5 MB or smaller.",
+      "tooManyDocuments": "An application can have at most 10 documents. Remove one first.",
+      "uploadUnfinished": "A document upload did not finish. Remove it and upload it again.",
+      "identityRequired": "Upload at least one identity document before you send your application.",
+      "consentRequired": "Tick the box to agree to the declaration.",
+      "consentChanged": "The declaration has changed. Read it again and agree to the current version.",
+      "alreadySubmitted": "Your application has already been sent.",
+      "alreadyDecided": "Your application has already been decided.",
+      "codeInvalid": "That code is wrong or has expired. Check it, or ask for a new one.",
+      "smsUnavailable": "Sign-in codes cannot be sent by SMS yet. Please try again later.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again."
+    },
+    "login": {
+      "mobileLabel": "Mobile number",
+      "mobileHint": "Your 10-digit Indian mobile number. We send a sign-in code to it by SMS.",
+      "sendCode": "Send code",
+      "codeSent": "We sent a six-digit code to {phone}. It is valid for a few minutes.",
+      "codeLabel": "Sign-in code",
+      "verify": "Sign in",
+      "changeNumber": "Use a different number",
+      "newHere": "New to the society? Signing in with your mobile number is also how you start an application.",
+      "neverShare": "The society will never ask you for this code. Do not share it with anyone."
+    },
+    "register": {
+      "stepsTitle": "How to apply",
+      "step1": "Sign in with your mobile number. We send you a code by SMS.",
+      "step2": "Enter your details: your name, date of birth, address and occupation.",
+      "step3": "Upload a copy of an identity document.",
+      "step4": "Read the declaration, agree to it and send your application.",
+      "eligibilityTitle": "Who can apply",
+      "eligibilityAge": "Anyone aged 18 or older.",
+      "eligibilityPlace": "Living in any district of Telangana.",
+      "aadhaarTitle": "If you use your Aadhaar card",
+      "aadhaarBody": "Cover the first eight digits of the Aadhaar number on your copy before you upload it. Never type your Aadhaar number anywhere on this site. You can use another identity document instead.",
+      "start": "Start with your mobile number",
+      "continue": "Go to your application"
+    },
+    "home": {
+      "title": "My membership",
+      "lead": "Your application and membership with Rahmath Welfare Society.",
+      "noApplication": "You have not started an application yet.",
+      "start": "Start your application",
+      "continue": "Continue your application",
+      "answer": "Update your application",
+      "statusLabel": "Application status",
+      "referenceLabel": "Application reference",
+      "reasonLabel": "Message from the society",
+      "status": {
+        "draft": "Not sent yet",
+        "submitted": "Sent: waiting for a membership officer",
+        "under_review": "Being reviewed by a membership officer",
+        "info_required": "The society needs more information from you",
+        "approved": "Approved",
+        "rejected": "Not approved",
+        "withdrawn": "Withdrawn"
+      },
+      "memberNoLabel": "Member ID",
+      "membershipLabel": "Membership",
+      "membership": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "exited": "Ended"
+      },
+      "viewCard": "View your membership card",
+      "sent": "Your application has been sent. Your reference is {reference}. We will tell you here when a membership officer has looked at it.",
+      "historyTitle": "History",
+      "historyEmpty": "Nothing has happened yet.",
+      "event": {
+        "submitted": "Application sent",
+        "review_started": "Review started",
+        "info_requested": "More information requested",
+        "approved": "Application approved",
+        "rejected": "Application not approved",
+        "suspended": "Membership suspended",
+        "reinstated": "Membership reinstated"
+      }
+    },
+    "application": {
+      "title": "Your details",
+      "lead": "Enter your details as they appear on your identity document.",
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "addressLine": "Address",
+      "district": "District",
+      "chooseDistrict": "Choose your district",
+      "pinCode": "PIN code",
+      "occupation": "Occupation",
+      "email": "Email address",
+      "recheckNote": "If you change your name or date of birth, the society checks your documents again.",
+      "save": "Save and continue"
+    },
+    "documents": {
+      "title": "Documents",
+      "lead": "Upload a copy of at least one identity document. A photo of you and a proof of address help the society check your application.",
+      "kindLabel": "Type of document",
+      "kind": {
+        "photo": "Photo of you",
+        "identity_proof": "Identity document",
+        "address_proof": "Proof of address",
+        "other": "Other document"
+      },
+      "fileLabel": "File",
+      "fileHint": "JPEG, PNG or PDF, up to 5 MB.",
+      "upload": "Upload",
+      "uploaded": "Document uploaded.",
+      "removed": "Document removed.",
+      "listTitle": "Your documents",
+      "empty": "You have not uploaded any documents yet.",
+      "sizeKb": "{size} KB",
+      "statusLabel": "Status",
+      "status": {
+        "pending": "Not checked yet",
+        "verified": "Checked",
+        "rejected": "Not accepted"
+      },
+      "unfinished": "Upload did not finish",
+      "noteLabel": "Why it was not accepted",
+      "remove": "Remove",
+      "removeLabel": "Remove {kind}, uploaded {date}",
+      "next": "Continue to the declaration"
+    },
+    "declaration": {
+      "title": "Declaration",
+      "lead": "Read this declaration before you send your application.",
+      "draftTitle": "Draft wording",
+      "draftBody": "This declaration is a draft. The society's lawyer has not yet approved it, and it may change before membership registration opens.",
+      "heading": "What you agree to",
+      "point1": "The details and documents I have given are true and my own.",
+      "point2": "I want to become a member of Rahmath Welfare Society and I will follow its rules.",
+      "point3": "The society may use my details and documents to decide my application and to keep its membership records.",
+      "point4": "Only the society's membership officers, administrators and auditors can open my documents, and every time they do it is recorded.",
+      "point5": "My Aadhaar number is not stored. I have covered it on any Aadhaar copy I uploaded.",
+      "point6": "I can ask the society to see or correct my details.",
+      "agree": "I have read this declaration and I agree to it.",
+      "submit": "Send my application"
+    },
+    "card": {
+      "title": "Membership card",
+      "lead": "Show this card when the society asks for it. Anyone can scan its code to check that your membership is active.",
+      "notMember": "Your membership card appears here once your application is approved.",
+      "notActive": "Your membership is not active, so your card cannot be shown.",
+      "imageAlt": "Membership card of {name}, member ID {memberNo}",
+      "downloadSvg": "Download the card (SVG)",
+      "downloadPng": "Download the card (PNG)",
+      "pngFailed": "The PNG image could not be made on this device. Download the SVG instead.",
+      "text": {
+        "society": "Rahmath Welfare Society",
+        "title": "Membership card",
+        "name": "Name",
+        "memberNo": "Member ID",
+        "since": "Member since",
+        "scan": "Scan to check this card"
+      }
+    },
+    "verify": {
+      "title": "Membership check",
+      "lead": "This page shows only the member ID, first name and whether the membership is active.",
+      "memberNoLabel": "Member ID",
+      "firstNameLabel": "First name",
+      "active": "This is an active member of Rahmath Welfare Society.",
+      "notActive": "This membership is not active.",
+      "notFound": "This card was not found. It may have been copied wrongly, or it is not a card from the society.",
+      "rateLimited": "Too many checks from your connection. Please try again in a few minutes.",
+      "unavailable": "The check could not be made just now. Please try again later."
+    },
+    "districts": {
+      "Adilabad": "Adilabad",
+      "Bhadradri Kothagudem": "Bhadradri Kothagudem",
+      "Hanumakonda": "Hanumakonda",
+      "Hyderabad": "Hyderabad",
+      "Jagtial": "Jagtial",
+      "Jangaon": "Jangaon",
+      "Jayashankar Bhupalpally": "Jayashankar Bhupalpally",
+      "Jogulamba Gadwal": "Jogulamba Gadwal",
+      "Kamareddy": "Kamareddy",
+      "Karimnagar": "Karimnagar",
+      "Khammam": "Khammam",
+      "Kumuram Bheem Asifabad": "Kumuram Bheem Asifabad",
+      "Mahabubabad": "Mahabubabad",
+      "Mahabubnagar": "Mahabubnagar",
+      "Mancherial": "Mancherial",
+      "Medak": "Medak",
+      "Medchal-Malkajgiri": "Medchal-Malkajgiri",
+      "Mulugu": "Mulugu",
+      "Nagarkurnool": "Nagarkurnool",
+      "Nalgonda": "Nalgonda",
+      "Narayanpet": "Narayanpet",
+      "Nirmal": "Nirmal",
+      "Nizamabad": "Nizamabad",
+      "Peddapalli": "Peddapalli",
+      "Rajanna Sircilla": "Rajanna Sircilla",
+      "Ranga Reddy": "Ranga Reddy",
+      "Sangareddy": "Sangareddy",
+      "Siddipet": "Siddipet",
+      "Suryapet": "Suryapet",
+      "Vikarabad": "Vikarabad",
+      "Wanaparthy": "Wanaparthy",
+      "Warangal": "Warangal",
+      "Yadadri Bhuvanagiri": "Yadadri Bhuvanagiri"
     }
   }
 }

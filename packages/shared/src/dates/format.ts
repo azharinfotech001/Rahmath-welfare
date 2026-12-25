@@ -91,3 +91,22 @@ export function formatDate(value: Date | string, locale: Locale, style: DateStyl
   const date = toValidDate(value)
   return style === 'short' ? formatShort(date) : longFormatter(locale).format(date)
 }
+
+const ISO_DATE_PARTS = new Intl.DateTimeFormat('en-GB', {
+  timeZone: INDIA_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  numberingSystem: 'latn',
+})
+
+/**
+ * Today's date in India as YYYY-MM-DD: the date age checks and membership start dates use,
+ * matching (now() at time zone 'Asia/Kolkata')::date in the database.
+ */
+export function indiaToday(now: Date = new Date()): string {
+  const parts = Object.fromEntries(
+    ISO_DATE_PARTS.formatToParts(now).map((part) => [part.type, part.value]),
+  )
+  return `${parts.year}-${parts.month}-${parts.day}`
+}

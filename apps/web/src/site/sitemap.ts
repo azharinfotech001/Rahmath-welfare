@@ -17,6 +17,10 @@ export function buildSitemap(siteUrl: string): MetadataRoute.Sitemap {
 /** Crawling stays blocked until SITE_INDEXABLE is set on the confirmed production site. */
 export function buildRobots(siteUrl: string, isIndexable: boolean): MetadataRoute.Robots {
   return isIndexable
-    ? { rules: { userAgent: '*', allow: '/' }, sitemap: `${siteUrl}/sitemap.xml` }
+    ? {
+        // Member pages are private and never indexed (they also send noindex); keep crawlers out.
+        rules: { userAgent: '*', allow: '/', disallow: ['/*/portal', '/*/verify/'] },
+        sitemap: `${siteUrl}/sitemap.xml`,
+      }
     : { rules: { userAgent: '*', disallow: '/' } }
 }

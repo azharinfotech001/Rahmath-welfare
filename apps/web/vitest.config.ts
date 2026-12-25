@@ -18,6 +18,14 @@ export default defineConfig({
         'src/security/**/*.ts',
         'src/site/**/*.ts',
         'src/content/**/*.ts',
+        // The portal's logic. Its pages, actions and Supabase clients are covered end to end.
+        'src/portal/card.ts',
+        'src/portal/env.ts',
+        'src/portal/errors.ts',
+        'src/portal/forms.ts',
+        'src/portal/paths.ts',
+        'src/portal/session.ts',
+        'src/portal/upload.ts',
       ],
       exclude: ['src/**/*.test.ts'],
       thresholds: {

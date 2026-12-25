@@ -2,33 +2,79 @@ import createMiddleware from 'next-intl/middleware'
 import { NextRequest, NextResponse } from 'next/server'
 import { getEnvironment } from './env.ts'
 import { routing } from './i18n/routing.ts'
-import { isKnownPath } from './site/routes.ts'
+import { getPortalEnvironment } from './portal/env.ts'
+import { isPortalPath, isVerifyPath } from './portal/paths.ts'
+import { readSession, type RequestSession } from './portal/session.ts'
+import { isKnownPath, ROUTES } from './site/routes.ts'
 import { buildContentSecurityPolicy, createNonce } from '@rahmath/shared/security'
 
 const handleI18nRouting = createMiddleware(routing)
+
+/** Pages that show or change a member's own details: never cached, never indexed. */
+const PRIVATE_HEADERS: Readonly<Record<string, string>> = {
+  'Cache-Control': 'private, no-store',
+  'X-Robots-Tag': 'noindex, nofollow',
+}
 
 /**
  * Every page gets a fresh CSP nonce. Next.js reads it from the request's
  * Content-Security-Policy header and adds it to its own scripts; the browser enforces the
  * same policy from the response header. next-intl forwards the request headers it is given.
+ *
+ * The member portal (ADR-0009) is off unless MEMBER_PORTAL_ENABLED is "true": its pages and
+ * the card check then answer 404. When it is on, portal pages refresh the session first and
+ * send anyone signed out to the login page in their language.
  */
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const pathname = request.nextUrl.pathname
+  const portal = getPortalEnvironment()
+  const isPortal = isPortalPath(pathname)
+  const isMemberArea = isPortal || isVerifyPath(pathname)
+  const needsSession = portal.enabled && (isPortal || isLoginPath(pathname))
+  const session = needsSession ? await readSession(request, portal) : null
+  if (session && isPortal && !session.isSignedIn) {
+    const login = NextResponse.redirect(new URL(loginPathFor(pathname), request.url))
+    return withSession(login, session)
+  }
+
   const nonce = createNonce()
   const policy = buildContentSecurityPolicy(nonce, {
     isDevelopment: process.env.NODE_ENV === 'development',
     isHttps: getEnvironment().siteUrl.startsWith('https:'),
   })
+  // Built after readSession, which writes refreshed cookies onto the request.
   const headers = new Headers(request.headers)
   headers.set('Content-Security-Policy', policy)
   const routed = handleI18nRouting(new NextRequest(request, { headers }))
-  const response = isUnknownPage(routed, request) ? renderNotFound(routed, request) : routed
+  const isKnown = isKnownPath(pathname) || (portal.enabled && isMemberArea)
+  const response = routed.status < 300 && !isKnown ? renderNotFound(routed, request) : routed
   response.headers.set('Content-Security-Policy', policy)
-  return response
+  if (isMemberArea) {
+    for (const [name, value] of Object.entries(PRIVATE_HEADERS)) {
+      response.headers.set(name, value)
+    }
+  }
+  return session ? withSession(response, session) : response
 }
 
-/** next-intl let the request through (no redirect), but it names none of the 42 pages. */
-function isUnknownPage(routed: NextResponse, request: NextRequest): boolean {
-  return routed.status < 300 && !isKnownPath(request.nextUrl.pathname)
+function isLoginPath(pathname: string): boolean {
+  return pathname.endsWith(ROUTES.login) && isKnownPath(pathname)
+}
+
+/** The login page in the language of the portal path asked for. */
+function loginPathFor(pathname: string): string {
+  const locale = pathname.split('/')[1]
+  return `/${locale}${ROUTES.login}`
+}
+
+function withSession(response: NextResponse, session: RequestSession): NextResponse {
+  for (const { name, value, options } of session.cookies) {
+    response.cookies.set(name, value, options)
+  }
+  for (const [name, value] of Object.entries(session.headers)) {
+    response.headers.set(name, value)
+  }
+  return response
 }
 
 /**

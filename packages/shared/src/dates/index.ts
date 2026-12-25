@@ -1,1 +1,1 @@
-export { INDIA_TIME_ZONE, formatDate, type DateStyle } from './format.ts'
+export { INDIA_TIME_ZONE, formatDate, indiaToday, type DateStyle } from './format.ts'
