@@ -49,11 +49,15 @@ Status: **done** means enforced and covered by a pgTAP test in `supabase/tests/d
 | T13 | Demo data or demo accounts reach the hosted project. | `seed.sql` aborts unless it runs on the local stack (checks the local development JWT secret's hash); every demo row is labelled DEMO. | done |
 | T14 | Fixed demo sign-in codes (`test_otp`) reach the hosted project. | `config.jsonc` is for the local stack only and is never pushed with `supabase config push`; hosted auth settings are set separately and checked. | **launch** |
 | T15 | SMS pumping or code brute force. | No SMS is sent at all until a provider is chosen (the send-SMS hook refuses, without creating accounts); codes are six digits; auth rate limits; CAPTCHA plan below. Before launch: code lifetime of five minutes or less (the local CLI ignores this setting). | partly done; **launch** |
-| T16 | Anyone creates email and password accounts, which cannot be deleted later (`profiles` restricts deletion). | Staff are invited; members sign up by phone. A `before_user_created` hook will refuse self-service email sign-ups (task 2.13, tested against the real auth server). An erasure path for unconfirmed accounts follows with L7. | **2.13**; erasure **phase 3** |
+| T16 | Anyone creates email and password accounts, which cannot be deleted later (`profiles` restricts deletion). | Staff are invited; members sign up by phone. `private.before_user_created` refuses every account creation that is not a phone sign-up; the auth admin API, which staff invitations use, does not run the hook (both checked against the local auth server). Test `035`; e2e `invite.spec.ts`. An erasure path for unconfirmed accounts follows with L7. | done; hosted hook **launch**; erasure **phase 3** |
 | T17 | Long-lived signed URLs to identity documents outlive a revoked role; downloads are not audited. | Staff downloads go through an Edge Function that issues short-lived URLs and writes an audit row. | **phase 3** |
 | T18 | Staff write internal notes into fields the applicant can read (`decision_reason`, `status_reason`). | Internal notes get a staff-only table when the review screens are built. | **phase 3** |
 | T19 | Ledger entries edited or posted unbalanced. | Append-only ledger with a deferred balance check, sealing and reversals (ADR-0003). | **2.8** |
 | T20 | Payment webhooks replayed or forged. | Signature check and idempotency keys, posting through one ledger function (ADR-0005). | **phase 9** |
+| T22 | Someone signs up with a future staff member's email before the invitation; inviting that address reuses the account and its password, so after the invitee accepts, the other person can sign in too (reproduced on the local auth server). | Invitations create the account first with the admin API, which refuses an address that already has an account, then invite that account (`src/staff/invitation.ts`); a failed invitation removes the account it created. T16 also stops the sign-up itself. Unit tests; e2e `invite.spec.ts`. | done |
+| T23 | Auth rate limits are per IP, and every staff auth call reaches Supabase from the admin server's address, so one visitor can use up the shared sign-in and code-check limits and lock all staff out. | Supabase limits stay on. An app-side limit per client IP and per account, in front of the sign-in and authenticator actions, depends on the hosting (V4): which proxy header carries a client IP that cannot be forged. | **launch** (V4) |
+| T24 | A stolen or unattended staff session stays usable as long as its refresh token is refreshed. | Hosted session time-box and inactivity timeout (S18). Staff pages re-check aal2 on every request. | **launch** (S18) |
+| T25 | The invitation link is built from `ADMIN_SITE_URL` plus `/auth/confirm`. If that URL is missing from the hosted redirect allowlist, the auth server falls back to `site_url`, the public website, which would then receive the token. | Hosted `additional_redirect_urls` lists exactly the production `/auth/confirm` URL and no localhost entries; checked before launch. | **launch** |
 | T21 | Local development stack reachable from the network. | The local stack binds its ports on all interfaces. Developers keep the machine's firewall on, and never load real member data locally. | developer practice |
 
 ## CAPTCHA plan (task 2.12)
@@ -72,10 +76,20 @@ Status: **done** means enforced and covered by a pgTAP test in `supabase/tests/d
 - [ ] Database network restrictions and SSL enforcement on; S3 protocol and unused storage features off.
 - [ ] Studio's AI assistant is not used against real member data.
 - [ ] The first two super admins named (S9), set up with authenticators, and created with `private.bootstrap_super_admins`; break-glass account sealed; recovery runbook written.
-- [ ] Self-service email sign-up refused by the `before_user_created` hook (T16).
+- [ ] The `before_user_created` hook enabled on the hosted project, pointing at `private.before_user_created` (T16); a test email sign-up is refused.
+- [ ] Redirect allowlist holds exactly the production admin `/auth/confirm` URL (T25); `ADMIN_SITE_URL` is that origin over HTTPS.
+- [ ] App-side rate limit for staff sign-in and authenticator codes in place for the chosen hosting (T23).
+- [ ] Session time-box and inactivity timeout set to the values the society chose (T24, S18).
 
 ## Known gaps
 
 - No two-session test yet for the staff-administration lock (T6). The numbering test shows the dblink pattern; extend it when the admin screens land.
 - The in-app notification worker lives in `private`, so a service-role API client cannot call it; it will be scheduled with `pg_cron` or given a service-role-only wrapper when the first notification is sent (Phase 3).
 - Settings and super admin proposals do not expire. Decide with S2 whether a stale proposal should lapse.
+- Staff admin app (task 2.13):
+  - No staff password reset yet. A staff member who forgets their password is invited again by a super admin, after their account is removed.
+  - No recovery for a lost authenticator (recovery codes are still experimental in auth-js). A super admin removes the factor with the admin API, as the S9 runbook will describe.
+  - If the invitation email goes out but the staff profile cannot be created, the action reports it and logs the new account's id; the technical custodian finishes the profile. There is no audit row for the invitation itself until then.
+  - Database refusals (`P0001` messages) are written in English and shown as written, marked `lang="en"`, on Urdu and Telugu pages.
+  - Accepting an invitation in a browser already signed in to another account replaces that session.
+  - The server-side cookie adapter ignores cookie writes it cannot make. They only fail in Server Components, where the proxy has already refreshed the session.

@@ -54,6 +54,7 @@ Decisions the software cannot make on its own. Each one names who should answer 
 | S15 | Who is eligible for membership (age, district, residency), and which documents are required? | Registration form rules. | Adults; any district in Telangana; documents optional until L6 is answered. | Phase 3 |
 | S16 | Role matrix: is the draft in [security/role-matrix.md](security/role-matrix.md) right about which staff roles may see members, applications, identity documents and the audit log? | The database enforces it, and every later phase extends it. | The draft as written: need-to-know, identity documents limited to membership officers, both admin roles and the auditor. | Phase 3 go-live |
 | S17 | **Answered 2026-12-24**: may one super admin add or remove another alone? | One person could otherwise promote a second account and defeat every two-person rule. | Answer: no. Super admin changes need a proposal from one super admin and approval from a different one; the first two come from a one-time bootstrap run by the technical custodian. | — |
+| S18 | How long may a staff session last: a hard time-box (for example 8 to 12 hours) and an inactivity timeout (for example 30 minutes)? | A stolen or unattended staff session otherwise stays usable (threat model T24). | Not set locally; must be set on the hosted project before launch. | Phase 2 go-live |
 
 ## Organization facts for the public website
 

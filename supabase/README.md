@@ -33,6 +33,19 @@ Those three phone numbers are the only ones that can receive a code: no SMS prov
 (docs/OPEN-QUESTIONS.md), so the send-SMS hook refuses every other number instead of pretending to
 send.
 
+## Admin app against the local stack
+
+`apps/admin` talks to this stack from the server only. Copy `apps/admin/.env.example` to
+`apps/admin/.env.local` and fill it from `pnpm exec supabase status`, then run
+`pnpm --filter @rahmath/admin dev` (http://localhost:3001). Invitation emails land in the local inbox;
+their link opens `/auth/confirm`, which must be listed in `auth.additional_redirect_urls` in
+`config.jsonc` (port 3001 for development, 3101 for the e2e tests). The email text is
+`templates/invite.html`. Restart the stack after changing either.
+
+`pnpm test:e2e:admin` builds the admin app and runs its Playwright journeys on port 3101. Its global
+setup deletes the demo super admin A's and the demo auditor's authenticators, so each run enrols new
+ones; any authenticator you set up for those two accounts by hand is removed.
+
 ## Migration conventions
 
 - One migration per feature, named `YYYYMMDDHHMMSS_short_name.sql`, created with

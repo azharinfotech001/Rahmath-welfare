@@ -190,7 +190,14 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:3000", "http://localhost:3001"],
+    // The admin app's invitation page must be listed exactly: invitations redirect to it.
+    "additional_redirect_urls": [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:3001/auth/confirm",
+      // The admin end-to-end tests run their own server on port 3101.
+      "http://localhost:3101/auth/confirm",
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 900,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -282,13 +289,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Staff invitations link to the admin app's confirm page with a token hash. The token is
+      // used only when the person presses the button there, so email link scanners cannot use it.
+      "template": {
+        "invite": {
+          "subject": "Your Rahmath Welfare Society staff invitation",
+          "content_path": "./supabase/templates/invite.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -352,6 +360,12 @@
       "send_sms": {
         "enabled": true,
         "uri": "pg-functions://postgres/private/send_sms_hook",
+      },
+      // Refuses self-service email sign-up: staff are invited through the admin API (which skips
+      // this hook) and members sign up by phone. Threat model T16.
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/private/before_user_created",
       },
     },
     // "hook": {

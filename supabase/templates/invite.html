@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <h1>Staff invitation</h1>
+    <p>
+      You have been invited to the Rahmath Welfare Society staff administration. Open the link
+      below, press Continue, then choose a password and set up an authenticator app.
+    </p>
+    <p>
+      <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite"
+        >Accept the invitation</a
+      >
+    </p>
+    <p>
+      If you were not expecting this email, you can ignore it. Nothing happens unless you open the
+      link and continue.
+    </p>
+  </body>
+</html>
