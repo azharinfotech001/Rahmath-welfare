@@ -37,6 +37,28 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  database:
+    name: Database migrations, pgTAP tests and generated types
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Applies every migration and the demo seed to a throwaway local stack. Services the tests do
+      # not touch are left out to keep the job short.
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,realtime
+      - run: pnpm db:test
+      - run: pnpm db:lint
+      - name: Generated database types match the migrations
+        run: |
+          pnpm db:types
+          git diff --exit-code -- packages/shared/src/database/types.ts
+
   e2e:
     name: End-to-end and accessibility tests
     runs-on: ubuntu-latest
@@ -57,4 +79,29 @@ jobs:
         with:
           name: playwright-report
           path: apps/web/playwright-report
+          retention-days: 7
+
+  admin-e2e:
+    name: Admin app journeys against a local Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Mailpit stays on: the invitation journey reads the invite email from it. The keys this
+      # stack prints are the fixed local-development ones, not secrets.
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime
+      - run: pnpm --filter @rahmath/admin --fail-if-no-match exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:admin
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: admin-playwright-report
+          path: apps/admin/playwright-report
           retention-days: 7

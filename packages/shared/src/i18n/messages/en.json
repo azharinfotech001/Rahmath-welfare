@@ -16,6 +16,18 @@
   "validation": {
     "mobile": {
       "invalid": "Enter a 10-digit Indian mobile number. You can add +91 at the start."
+    },
+    "staff": {
+      "email": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordWeak": "Use at least 12 characters, with lower-case and upper-case letters and a digit.",
+      "passwordMismatch": "The two passwords do not match.",
+      "totpCode": "Enter the six-digit code from your authenticator app.",
+      "reason": "Give a reason of 3 to 300 characters.",
+      "fullName": "Enter the person's full name (up to 120 characters).",
+      "designation": "Keep the designation to 120 characters or fewer.",
+      "role": "Choose one of the listed roles.",
+      "invalidRequest": "This request was not valid. Reload the page and try again."
     }
   },
   "nav": {
@@ -218,5 +230,187 @@
   },
   "footer": {
     "rights": "© {year} Rahmath Welfare Society"
+  },
+  "admin": {
+    "meta": {
+      "title": "Staff administration",
+      "description": "Staff sign-in for Rahmath Welfare Society."
+    },
+    "shell": {
+      "skipToContent": "Skip to main content",
+      "appName": "Staff administration",
+      "navLabel": "Admin sections",
+      "dashboard": "Dashboard",
+      "staff": "Staff",
+      "superAdminRequests": "Super admin requests",
+      "signOut": "Sign out",
+      "signedInAs": "Signed in as {name}",
+      "language": "Language",
+      "changeLanguage": "Change language"
+    },
+    "form": {
+      "fixErrors": "Please correct the highlighted fields.",
+      "working": "Working…",
+      "reason": "Reason",
+      "reasonHint": "Between 3 and 300 characters. It is kept in the audit log."
+    },
+    "errors": {
+      "invalidCredentials": "The email address or password is not correct.",
+      "invalidCode": "That code did not work. Check that the time on your phone is correct, then enter the newest code.",
+      "rateLimited": "Too many attempts. Wait a few minutes, then try again.",
+      "emailExists": "Someone with that email address already has an account.",
+      "samePassword": "Choose a password you have not used for this account before.",
+      "linkExpired": "This link has expired or was already used. Ask a super admin to invite you again.",
+      "forbidden": "You are not allowed to do this.",
+      "refused": "The system refused this change:",
+      "unexpected": "Something went wrong. Please try again. If it keeps happening, tell the technical custodian."
+    },
+    "signIn": {
+      "title": "Staff sign-in",
+      "intro": "For staff of Rahmath Welfare Society only.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "nextStep": "Next you will enter a code from your authenticator app."
+    },
+    "mfa": {
+      "title": "Authenticator app",
+      "enrolIntro": "Every staff sign-in has a second step: a six-digit code from an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.",
+      "startEnrolment": "Set up an authenticator app",
+      "scanQr": "Scan this QR code with your authenticator app.",
+      "qrAlt": "QR code that adds this account to an authenticator app",
+      "manualKey": "If you cannot scan it, type this key into the app:",
+      "code": "Six-digit code",
+      "codeHint": "Enter the code your app shows now.",
+      "confirm": "Confirm and continue",
+      "challengeIntro": "Enter the six-digit code from your authenticator app.",
+      "verify": "Continue",
+      "lostDevice": "Lost your phone or changed it? Contact the technical custodian."
+    },
+    "confirm": {
+      "title": "Accept your invitation",
+      "intro": "You have been invited to the Rahmath Welfare Society staff administration. Continue to choose your password.",
+      "submit": "Continue",
+      "missing": "This link is incomplete. Open the link in your invitation email again."
+    },
+    "setPassword": {
+      "title": "Choose a password",
+      "intro": "Use at least 12 characters, with lower-case and upper-case letters and a digit.",
+      "password": "New password",
+      "confirmation": "Repeat the new password",
+      "submit": "Save password"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "welcome": "Welcome, {name}",
+      "yourRoles": "Your roles",
+      "noRoles": "You have no roles yet. A super admin assigns them. Until then you can sign in, but you cannot see society records.",
+      "figuresPending": "Society figures will appear here once contributions and loans are recorded in this system. Until then no figures are shown."
+    },
+    "noAccess": {
+      "title": "No staff access",
+      "body": "This account has no staff profile, or the profile has been deactivated. If you think this is a mistake, contact a super admin."
+    },
+    "roles": {
+      "super_admin": "Super admin",
+      "society_admin": "Society admin",
+      "membership_officer": "Membership officer",
+      "loan_officer": "Loan officer",
+      "committee_member": "Committee member",
+      "finance_officer": "Finance officer",
+      "collection_officer": "Collection officer",
+      "auditor": "Auditor"
+    },
+    "staff": {
+      "title": "Staff",
+      "intro": "Everyone with a staff account, their status and their roles.",
+      "invite": "Invite staff",
+      "tableCaption": "Staff accounts",
+      "name": "Name",
+      "designation": "Designation",
+      "status": "Status",
+      "roles": "Roles",
+      "active": "Active",
+      "inactive": "Inactive",
+      "none": "None",
+      "empty": "There are no staff accounts yet.",
+      "truncated": "Only the first {count} staff accounts are shown.",
+      "forbidden": "Only super admins, society admins and auditors can see the staff list.",
+      "backToList": "Back to the staff list",
+      "notFound": "There is no staff member with that id.",
+      "readOnly": "You can see this record but not change it.",
+      "since": "since {date}",
+      "rolesHeading": "Roles held",
+      "grantHeading": "Grant a role",
+      "role": "Role",
+      "chooseRole": "Choose a role",
+      "grant": "Grant role",
+      "nothingToGrant": "They already hold every role that can be granted here.",
+      "revokeHeading": "Remove a role",
+      "revokeRole": "Role to remove",
+      "revokeSubmit": "Remove role",
+      "nothingToRevoke": "They hold no role that can be removed here.",
+      "statusHeading": "Staff status",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "statusHint": "Deactivating removes every role this person holds. Reactivating restores none; grant each role again.",
+      "superAdminHeading": "Super admin",
+      "requestGrant": "Propose making them a super admin",
+      "requestRevoke": "Propose removing their super admin role",
+      "superAdminHint": "A different super admin must approve the proposal. Nobody can decide a change about themselves.",
+      "roleGranted": "Role granted.",
+      "roleRevoked": "Role removed.",
+      "statusChanged": "Staff status changed.",
+      "requestCreated": "Proposal sent. A different super admin must approve it."
+    },
+    "invite": {
+      "title": "Invite staff",
+      "intro": "The person receives an email with a link. They choose a password and set up an authenticator app. Then grant their roles here.",
+      "email": "Email address",
+      "fullName": "Full name",
+      "designation": "Designation (optional)",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}.",
+      "forbidden": "Only super admins can invite staff.",
+      "profileFailed": "The invitation email was sent, but the staff profile could not be created. Tell the technical custodian."
+    },
+    "requests": {
+      "title": "Super admin requests",
+      "intro": "Granting or removing super admin takes two people: one proposes, a different one decides.",
+      "pendingHeading": "Waiting for a decision",
+      "decidedHeading": "Decided",
+      "emptyPending": "No requests are waiting.",
+      "emptyDecided": "No requests have been decided yet.",
+      "truncated": "Only the latest {count} requests are shown.",
+      "change_grant": "Make super admin",
+      "change_revoke": "Remove super admin",
+      "change": "Change",
+      "target": "Person",
+      "proposedBy": "Proposed by",
+      "reason": "Reason",
+      "requestedAt": "Proposed on",
+      "decidedBy": "Decided by",
+      "outcome": "Outcome",
+      "status_pending": "Waiting",
+      "status_approved": "Approved",
+      "status_rejected": "Rejected",
+      "approve": "Approve",
+      "reject": "Reject",
+      "decide": "Decide on this request",
+      "forbidden": "Only super admins, society admins and auditors can see these requests.",
+      "approved": "Request approved.",
+      "rejected": "Request rejected.",
+      "unknownPerson": "Unknown person"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "There is no page at this address.",
+      "home": "Go to the dashboard"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "This page could not be shown. Please try again.",
+      "retry": "Try again"
+    }
   }
 }

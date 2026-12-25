@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { parseEnvironment } from './src/env.ts'
-import { SECURITY_HEADERS } from './src/security/headers.ts'
+import { SECURITY_HEADERS } from '@rahmath/shared/security'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const BUILD_PHASES = new Set([PHASE_PRODUCTION_BUILD, PHASE_DEVELOPMENT_SERVER])

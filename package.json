@@ -12,11 +12,18 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "test:e2e:admin": "pnpm --filter @rahmath/admin build && pnpm --filter @rahmath/admin e2e",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --schema public > packages/shared/src/database/types.ts && prettier --write packages/shared/src/database/types.ts",
+    "db:lint": "supabase db lint --schema public,private --fail-on warning --ignore \"00000:unused parameter \\\"event\\\"\""
   },
   "devDependencies": {
     "prettier": "3.10.3",
+    "supabase": "3.8.0",
     "turbo": "2.11.17",
     "typescript": "6.0.3"
   }

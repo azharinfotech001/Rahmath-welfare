@@ -8,8 +8,8 @@ Each phase appends a report here when it ends, in the format spec section 18 req
 |---|---|---|
 | 0. ECC onboarding | phase-0-ecc-onboarding | done |
 | Planning (architecture, ADRs, plan) | phase-0-ecc-onboarding | done (approved 2026-12-24) |
-| 1. Brand and public website | phase-1-public-site | awaiting review |
-| 2. Supabase schema, auth and RLS | phase-2-schema-auth-rls | not started |
+| 1. Brand and public website | phase-1-public-site | done (merged, PR #2) |
+| 2. Supabase schema, auth and RLS | phase-2-schema-auth-rls | awaiting review |
 | 3. Member registration and verification | phase-3-membership | not started |
 | 4. Member portal and dashboard | phase-4-member-portal | not started |
 | 5. Savings / contribution management | phase-5-contributions | not started |
@@ -90,3 +90,101 @@ Each phase appends a report here when it ends, in the format spec section 18 req
 **Notes**
 - Requests with malformed percent-encoding (for example `/en/%`) get a plain 500 from Next before the proxy runs, without the security headers.
 - The development machine's global `~/.claude/rules/ecc/` still loads the arkts, nuxt and angular packs (see Phase 0).
+
+---
+
+## Phase 2: Supabase schema, authentication and RLS (2026-12-25)
+
+**Implemented** (tasks 2.1–2.15, eight commits on `phase-2-schema-auth-rls`)
+- Local stack (2.1): Supabase CLI config in `supabase/config.jsonc`, scripts `db:start`, `db:reset`, `db:test` (pgTAP), `db:lint` and `db:types`. Generated types live in `packages/shared`. CI runs pgTAP, the schema lint and a type-drift check.
+- Foundation (2.2–2.3): `private` and `ledger` schemas. Default table privileges are revoked from `anon` and `authenticated`, and function `EXECUTE` is revoked from `PUBLIC`. Shared triggers and enums for stable status sets.
+- Identity and roles (2.4, 2.10): `profiles`, `staff_profiles`, seeded `roles` and `user_roles`. `private.has_role()` treats a staff user below aal2 as having no staff role. All writes go through security-definer RPCs with an empty `search_path`:
+  - `grant_role` and `revoke_role` refuse self-grants, protect the last super admin and keep the auditor role exclusive.
+  - Super admin changes are two-person (S17): one super admin proposes, a different one approves, and neither may be the target. The first two are created by `private.bootstrap_super_admins`, which the custodian runs.
+- Audit log (2.5): `audit_logs` is append-only. A generic trigger records changes through a per-table column allowlist, so identity numbers, documents and raw payloads are never copied.
+- Settings and numbering (2.6): `organization_settings` (ADR-0004) changes only through a two-person RPC. `document_sequences` gives gapless numbers.
+- Members (2.7): `members`, `membership_applications`, `memberships`, `member_documents` and `consents`, with RLS. Their workflows come in Phase 3.
+- Ledger core (2.8, ADR-0003):
+  - Accounts are seeded from the provisional chart and marked draft (A1).
+  - Entries and lines must balance, have at least two lines and be sealed when posted.
+  - Posted rows cannot be updated, deleted or truncated, even by `service_role`.
+  - An entry can be reversed exactly once, and a reversal cannot itself be reversed.
+  - Accounting periods, and `private.post_entry()` as the only way to post.
+- Storage (2.9): private buckets with a folder-owner policy. File names carry no personal data.
+- Notifications (2.11): `notification_outbox` and a delivery-worker skeleton, in-app only.
+- Auth configuration (2.12):
+  - Phone OTP with local test numbers only. The SMS hook returns 503, so no real SMS is sent until V2.
+  - Staff TOTP, a short JWT expiry and auth rate limits.
+  - A new `before_user_created` hook refuses every self-service sign-up except by phone. Staff accounts are created only by invitation.
+- Staff admin app `apps/admin` (2.13), on port 3001:
+  - Staff sign-in, then TOTP enrolment or challenge. `proxy.ts` and every staff page require aal2.
+  - Invitations: an invitation link leads to setting a password, then to authenticator enrolment.
+  - A staff list and a staff member page: grant and revoke roles, deactivate and reactivate, and propose and approve super admin.
+  - English, Urdu (right to left) and Telugu, chosen by cookie.
+  - The browser never calls Supabase. Every call runs in a server component or server action, so the CSP keeps `connect-src 'self'`. The service-role key is read on the server only, at run time.
+- Seed (2.14): `supabase/seed.sql`, with every row labelled DEMO. Demo accounts are listed in `supabase/README.md`.
+- Security documents (2.15): [security/role-matrix.md](security/role-matrix.md) and [security/threat-model.md](security/threat-model.md), threats T1–T25 with a launch checklist.
+- Shared: the CSP and security headers moved into `@rahmath/shared/security`, so the website and the admin app use the same code.
+
+**Found and fixed in review: account pre-hijack (threat model T22)**
+Tests against the local auth server showed the attack. Someone who signs up with a future staff member's email keeps their own password after that person accepts an invitation, because the invitation reuses the unconfirmed account.
+- Fix 1: invitations now create the account first, through the admin API, which refuses an email that already exists. Only then is the invitation sent. If the send fails, the new account is removed.
+- Fix 2: the `before_user_created` hook refuses email sign-up.
+- An e2e test covers both fixes.
+
+**Decisions and deviations to review**
+- Storage paths are `{owner_profile_id}/{document_id}`. Plan task 2.9 says `{member_id}/...`. The profile id is used so the folder policy can compare it with `auth.uid()` without a lookup. Neither form puts personal data in the path.
+- Accepting an invitation in a browser that is already signed in replaces that session. This is documented as a known gap in the threat model.
+- The admin app reads the assurance level from verified claims (`getClaims`) and the factor list, not from the session cookie. Reading the cookie alone would have let an edited cookie skip the authenticator step for a password change.
+
+**Migrations** (12, in `supabase/migrations/`): `foundation`, `enums`, `audit_log`, `identity_and_roles`, `settings_and_numbering`, `members`, `storage`, `staff_administration`, `notifications`, `auth_hooks`, `ledger_core` and `refuse_email_self_signup`.
+
+**Security policies**
+- RLS is on for every exposed table, and `anon` has no grants.
+- Members see only their own rows and files.
+- Staff access follows the role matrix and requires aal2. Auditors can read but never write.
+- Every definer function pins its `search_path`.
+- Role, settings and super admin changes need two people where the spec requires it.
+- The ledger and the audit log are append-only.
+- Self-service sign-up by email is refused.
+- The admin app sends the same headers as the website, with a nonce CSP. Its cookies are httpOnly and SameSite=Lax, and Secure on https.
+
+**Unfinished integrations**
+- SMS OTP provider (V2): blocked. The hook fails closed with 503.
+- Hosted Supabase project (V5): not created. Everything runs on the local stack only.
+- Email delivery: local Mailpit only. A production mail provider is needed before invitations can reach real staff.
+
+**Tests run** (all passing on the final commit)
+- pgTAP: 17 files, 364 tests. They include every acceptance test listed for this phase in PLAN.md, plus staff-admin hardening (`032`), the two-person super admin rule (`033`), auth hooks (`035`), two-person settings (`040`) and member links (`060`).
+- Unit tests (Vitest): money 64, shared 176, ui-web 21, web 193, admin 182. Admin coverage is 100% of statements, lines and functions, and branch coverage passes the thresholds.
+- Admin e2e (Playwright, 9 tests, axe WCAG 2.2 AA on each screen):
+  - No admin data is visible before TOTP (the acceptance test). Security headers and a nonce are checked.
+  - A wrong password keeps the email and clears the password.
+  - The auditor journey.
+  - Self-service sign-up is refused, and inviting an existing account is refused.
+  - The full invitation: email, accept, set password, enrol an authenticator. A used link is refused. A role is then granted, then revoked.
+  - Deactivate and reactivate a staff member.
+  - The two-person super admin rule, with a second super admin approving.
+- Website e2e: 290 tests pass (regression check after the shared changes).
+- format:check, lint, typecheck, `pnpm audit --audit-level=high` (no known vulnerabilities), db:lint (clean), db:types (no drift) and a production build of all five packages.
+
+**Known gaps** (in the threat model, not blocking review)
+- No concurrency tests yet for the ledger or the staff-admin locks. The ledger is append-only, so these tests need a disposable database, not the shared local one.
+- No staff password reset and no way to recover a lost authenticator (S9).
+- A half-finished invitation leaves no audit row.
+- Database refusal messages are in English only.
+
+**Blockers for go-live (not for the build)**
+- Society decisions:
+  - S9: who holds super admin, who keeps the break-glass account, and what to do if an authenticator is lost.
+  - S16: confirm the role matrix.
+  - S18: staff session time-box and inactivity timeout.
+  - S12: review the Urdu and Telugu admin strings, which are drafts.
+  - A1: the chart of accounts.
+  - L12: record retention.
+- Vendors and hosting:
+  - V2: an SMS provider.
+  - V4: hosting, which also decides the per-IP auth rate limit (T23).
+  - V5: the Supabase plan and region.
+  - A production mail provider.
+- Before launch: the production redirect allowlist (T25), with every item in the threat model's launch checklist.

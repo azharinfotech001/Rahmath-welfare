@@ -2,10 +2,11 @@ import { TYPE, parse, type MessageFormatElement } from '@formatjs/icu-messagefor
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { INVALID_MOBILE_MESSAGE_KEY } from '../validation/phone.ts'
+import { STAFF_MESSAGE_KEYS } from '../validation/staff.ts'
 import { LOCALES, type Locale } from './locales.ts'
 
 /** Message keys that shared code hands to the UI; each must exist in every catalog. */
-const REFERENCED_KEYS = [INVALID_MOBILE_MESSAGE_KEY]
+const REFERENCED_KEYS = [INVALID_MOBILE_MESSAGE_KEY, ...Object.values(STAFF_MESSAGE_KEYS)]
 
 function loadCatalog(locale: Locale): unknown {
   const url = new URL(`./messages/${locale}.json`, import.meta.url)

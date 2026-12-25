@@ -32,6 +32,7 @@ Decisions the software cannot make on its own. Each one names who should answer 
 | A3 | How are loan waivers and write-offs accounted for, and who may approve them? | Waived principal must be recorded honestly. | No waivers. | Phase 8 |
 | A4 | Confirm the financial year (April–March assumed) and the period-close procedure. | Closed periods cannot receive postings. | April–March; no periods closed. | Phase 5 |
 | A5 | Are there existing contribution or loan records (paper or Excel) to import as opening balances? Who signs them off? | Members must see correct history from day one. | No import; ledger starts empty. | Go-live |
+| A6 | Beyond depositing collected cash in the bank (entry kind `cash_deposit`), are there other money movements to record: refunds to members, or cash handed from one collector to another? | Each needs its own entry kind and approval rule. | Not supported; only the kinds in ADR-0003. | Phase 5 |
 
 ## Society policy
 
@@ -45,12 +46,15 @@ Decisions the software cannot make on its own. Each one names who should answer 
 | S6 | Contributions: is there a fixed monthly amount, or any amount? | Decides whether contribution "dues" are tracked. | Any amount; no dues tracked. | Phase 5 |
 | S7 | Offline payments: is cash accepted? Who collects it? Does the society have enough staff for one person to record and another to approve every payment? | Maker-checker needs two people per transaction. | Maker-checker always required; it is never switched off to save staff time. | Phases 5, 8 |
 | S8 | Number formats for member IDs, application references, loan account numbers and receipt numbers. Must receipt numbers be gapless per financial year? | Printed on cards and receipts. | `RWS-M-000001`-style numbers, gapless per year for receipts. | Phase 3 |
-| S9 | Which two or more people hold super admin? Who keeps the sealed break-glass account? What is the procedure if someone loses their authenticator? | Without this, admin access can be lost. | Nobody gets super admin in production until named. | Phase 2 go-live |
+| S9 | Which two or more people hold super admin? Who keeps the sealed break-glass account? What is the procedure if someone loses their authenticator? | Without this, admin access can be lost. The first two are created by a one-time bootstrap (see S17), so both must be named before go-live. | Nobody gets super admin in production until named. | Phase 2 go-live |
 | S11 | Who pays payment-gateway charges: the society or the member? | A fee must never reduce the principal credited. | Society pays; full amount credited to the loan. | Phase 9 |
 | S12 | Language: who will review the Urdu and Telugu translations? Should Urdu screens use Urdu digits (۱۲۳) or Western digits (123)? Which Urdu typeface reads best for members? | Wrong financial wording misleads members. | Western digits; machine-drafted translations marked for review. | Phase 1 go-live |
 | S13 | Transparency page: which totals may be published, and the minimum group size before a figure is shown? | Must never reveal an individual member. | Page shows a placeholder until figures are approved. | Phase 10 |
 | S14 | What may the membership-card QR code reveal when scanned (for example name, member ID and status only)? | QR must expose only non-sensitive information. | Member ID, first name and active/inactive status. | Phase 3 |
 | S15 | Who is eligible for membership (age, district, residency), and which documents are required? | Registration form rules. | Adults; any district in Telangana; documents optional until L6 is answered. | Phase 3 |
+| S16 | Role matrix: is the draft in [security/role-matrix.md](security/role-matrix.md) right about which staff roles may see members, applications, identity documents and the audit log? | The database enforces it, and every later phase extends it. | The draft as written: need-to-know, identity documents limited to membership officers, both admin roles and the auditor. | Phase 3 go-live |
+| S17 | **Answered 2026-12-24**: may one super admin add or remove another alone? | One person could otherwise promote a second account and defeat every two-person rule. | Answer: no. Super admin changes need a proposal from one super admin and approval from a different one; the first two come from a one-time bootstrap run by the technical custodian. | — |
+| S18 | How long may a staff session last: a hard time-box (for example 8 to 12 hours) and an inactivity timeout (for example 30 minutes)? | A stolen or unattended staff session otherwise stays usable (threat model T24). | Not set locally; must be set on the hosted project before launch. | Phase 2 go-live |
 
 ## Organization facts for the public website
 
