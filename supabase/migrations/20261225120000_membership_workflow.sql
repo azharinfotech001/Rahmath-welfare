@@ -66,6 +66,11 @@ $$;
 
 -- Application details -----------------------------------------------------------------------------
 
+-- A document counts only once the server has stored its checked file and confirmed it
+-- (public.confirm_document_upload, service role only). Rows the API created without a file never
+-- reach an officer.
+alter table public.member_documents add column uploaded_at timestamptz;
+
 alter table public.membership_applications
   add column mobile_number text check (mobile_number is null or mobile_number ~ '^\+91[6-9][0-9]{9}$'),
   add column email text check (
@@ -118,6 +123,16 @@ as $$
     and regexp_replace(coalesce(u.phone, ''), '^\+', '') ~ '^91[6-9][0-9]{9}$'
 $$;
 
+-- Collapses every kind of whitespace (including no-break and other Unicode spaces) to one space.
+create function private.tidy_text(value text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select btrim(regexp_replace(value, '[\s\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]+', ' ', 'g'))
+$$;
+
 create function private.check_reason(reason text)
 returns text
 language plpgsql
@@ -141,6 +156,9 @@ stable
 set search_path = ''
 as $$
 begin
+  if concat(full_name, address_line, occupation, email) ~ '[[:cntrl:]]' then
+    raise exception 'Remove the special characters from your details' using errcode = 'P0001';
+  end if;
   if full_name is null or char_length(btrim(full_name)) not between 2 and 120 then
     raise exception 'Enter your full name (2 to 120 characters)' using errcode = 'P0001';
   end if;
@@ -256,8 +274,22 @@ create table private.member_cards (
   issued_at timestamptz not null default now()
 );
 alter table private.member_cards enable row level security;
+-- The token is left out: the audit log is readable by super admins and auditors.
+create trigger member_cards_audit after insert or update or delete on private.member_cards
+  for each row execute function private.audit_row('member_id', 'issued_at');
 
 -- Applicant functions ---------------------------------------------------------------------------
+
+-- Serialises everything that decides whether a person has an open application or is a member:
+-- saving, submitting and approval all take this lock first.
+create function private.lock_applicant(applicant uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  select pg_advisory_xact_lock(hashtextextended('membership_applicant:' || applicant::text, 0))
+$$;
 
 create function public.save_membership_application(
   full_name text, date_of_birth date, address_line text, district text, pin_code text, occupation text, email text
@@ -270,9 +302,15 @@ as $$
 declare
   applicant uuid := auth.uid();
   clean_email text := nullif(lower(btrim(save_membership_application.email)), '');
+  clean_name text := private.tidy_text(save_membership_application.full_name);
+  clean_address text := private.tidy_text(save_membership_application.address_line);
+  clean_occupation text := private.tidy_text(save_membership_application.occupation);
   open_id uuid;
   open_status public.application_status;
+  old_name text;
+  old_birth date;
 begin
+  perform private.lock_applicant(applicant);
   if private.caller_mobile() is null then
     raise exception 'Membership applications are made from an account signed in with a mobile number'
       using errcode = 'P0001';
@@ -281,10 +319,10 @@ begin
     raise exception 'You are already a member' using errcode = 'P0001';
   end if;
   perform private.check_application_details(
-    full_name, date_of_birth, address_line, district, pin_code, occupation, clean_email
+    clean_name, date_of_birth, clean_address, district, pin_code, clean_occupation, clean_email
   );
 
-  select a.id, a.status into open_id, open_status
+  select a.id, a.status, a.full_name, a.date_of_birth into open_id, open_status, old_name, old_birth
   from public.membership_applications a
   where a.applicant_id = applicant and a.status in ('draft', 'submitted', 'under_review', 'info_required')
   for update;
@@ -294,9 +332,8 @@ begin
       applicant_id, full_name, date_of_birth, address_line, district, pin_code, occupation, email
     )
     values (
-      applicant, btrim(save_membership_application.full_name), save_membership_application.date_of_birth,
-      btrim(save_membership_application.address_line), save_membership_application.district,
-      save_membership_application.pin_code, btrim(save_membership_application.occupation), clean_email
+      applicant, clean_name, save_membership_application.date_of_birth, clean_address,
+      save_membership_application.district, save_membership_application.pin_code, clean_occupation, clean_email
     )
     returning id into open_id;
     return open_id;
@@ -306,14 +343,20 @@ begin
     raise exception 'This application is with a membership officer and cannot be changed now' using errcode = 'P0001';
   end if;
   update public.membership_applications a
-  set full_name = btrim(save_membership_application.full_name),
+  set full_name = clean_name,
       date_of_birth = save_membership_application.date_of_birth,
-      address_line = btrim(save_membership_application.address_line),
+      address_line = clean_address,
       district = save_membership_application.district,
       pin_code = save_membership_application.pin_code,
-      occupation = btrim(save_membership_application.occupation),
+      occupation = clean_occupation,
       email = clean_email
   where a.id = open_id;
+  -- A verified identity document vouched for the old name and date of birth, not the new ones.
+  if (clean_name, save_membership_application.date_of_birth) is distinct from (old_name, old_birth) then
+    update public.member_documents d
+    set status = 'pending', reviewed_by = null, reviewed_at = null, review_note = null
+    where d.application_id = open_id and d.status <> 'pending';
+  end if;
   return open_id;
 end
 $$;
@@ -392,7 +435,14 @@ set search_path = ''
 as $$
 declare
   removed_path text;
+  owning_application uuid;
 begin
+  select d.application_id into owning_application from public.member_documents d
+  where d.id = remove_application_document.document_id and d.owner_id = auth.uid();
+  if owning_application is null then
+    raise exception 'There is no removable document of yours with that id' using errcode = 'P0001';
+  end if;
+  perform private.lock_own_open_application(owning_application);
   delete from public.member_documents d
   using public.membership_applications a
   where d.id = remove_application_document.document_id
@@ -423,6 +473,10 @@ declare
   issued_reference text;
   agreed_purpose public.consent_purpose;
 begin
+  perform private.lock_applicant(applicant);
+  if exists (select 1 from public.members m where m.user_id = applicant) then
+    raise exception 'You are already a member' using errcode = 'P0001';
+  end if;
   select a.* into application from public.membership_applications a
   where a.id = submit_membership_application.application_id and a.applicant_id = applicant
   for update;
@@ -443,6 +497,9 @@ begin
     application.full_name, application.date_of_birth, application.address_line, application.district,
     application.pin_code, application.occupation, application.email
   );
+  if exists (select 1 from public.member_documents d where d.application_id = application.id and d.uploaded_at is null) then
+    raise exception 'A document upload did not finish. Remove it and upload it again' using errcode = 'P0001';
+  end if;
   if not exists (
     select 1 from public.member_documents d
     where d.application_id = application.id and d.kind = 'identity_proof' and d.status <> 'rejected'
@@ -575,6 +632,11 @@ declare
   current_status public.application_status;
 begin
   perform private.require_membership_officer();
+  -- Lock the application before the document, in the same order as approval, so a review and an
+  -- approval of the same application cannot both pass their checks.
+  select a.status into current_status from public.membership_applications a
+  where a.id = (select d.application_id from public.member_documents d where d.id = review_member_document.document_id)
+  for update;
   select d.* into document from public.member_documents d where d.id = review_member_document.document_id for update;
   if document.id is null then
     raise exception 'There is no document with that id' using errcode = 'P0001';
@@ -585,7 +647,6 @@ begin
   if decision is null or decision not in ('verified', 'rejected') then
     raise exception 'A document is either verified or rejected' using errcode = 'P0001';
   end if;
-  select a.status into current_status from public.membership_applications a where a.id = document.application_id;
   if current_status is null or current_status not in ('submitted', 'under_review') then
     raise exception 'Documents can be reviewed only while the application is with a membership officer'
       using errcode = 'P0001';
@@ -594,7 +655,8 @@ begin
   set status = decision,
       reviewed_by = auth.uid(),
       reviewed_at = now(),
-      review_note = case when decision = 'rejected' then private.check_reason(note) else nullif(btrim(note), '') end
+      -- The applicant reads the note, so only a rejection carries one.
+      review_note = case when decision = 'rejected' then private.check_reason(note) end
   where d.id = document.id;
 end
 $$;
@@ -611,6 +673,7 @@ declare
   new_member_id uuid;
   new_member_no text;
 begin
+  perform private.lock_applicant(application.applicant_id);
   if application.status in ('approved', 'rejected', 'withdrawn') then
     raise exception 'This application has already been decided' using errcode = 'P0001';
   end if;
@@ -796,9 +859,10 @@ end
 $$;
 
 -- What a scan of the membership-card QR code may reveal (S14): the member ID, the first name and
--- whether the membership is active. Only the web server calls it, with the service role; the
+-- whether the membership is active. Only the web server calls it, with the service role (in public
+-- so the Data API can reach it; executable by service_role alone, test 042); the
 -- client key is a hash of the client's address, never the address itself.
-create function private.verify_member_card(card_token text, client_key text)
+create function public.verify_member_card(card_token text, client_key text)
 returns table (outcome text, member_no text, first_name text, is_active boolean)
 language plpgsql
 security definer
@@ -814,7 +878,8 @@ begin
   end if;
   if card_token is not null and card_token ~ '^[0-9a-f]{32}$' then
     return query
-      select 'found'::text, m.member_no, split_part(btrim(m.full_name), ' ', 1), coalesce(ms.status = 'active', false)
+      select 'found'::text, m.member_no, (regexp_split_to_array(private.tidy_text(m.full_name), ' '))[1],
+             coalesce(ms.status = 'active', false)
       from private.member_cards c
       join public.members m on m.id = c.member_id
       left join public.memberships ms on ms.member_id = m.id and ms.status <> 'exited'
@@ -824,6 +889,26 @@ begin
     end if;
   end if;
   return query select 'not_found'::text, null::text, null::text, null::boolean;
+end
+$$;
+
+-- Called by the web server, with the service role, after it has checked a file's content and
+-- stored it at the document's path (ADR-0009). Fails if the file is not in the bucket.
+create function public.confirm_document_upload(document_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.member_documents d
+  set uploaded_at = now()
+  where d.id = confirm_document_upload.document_id
+    and d.uploaded_at is null
+    and exists (select 1 from storage.objects o where o.bucket_id = 'member-documents' and o.name = d.storage_path);
+  if not found then
+    raise exception 'There is no stored, unconfirmed file for that document' using errcode = 'P0001';
+  end if;
 end
 $$;
 
@@ -841,4 +926,5 @@ grant execute on function public.reject_membership_application(uuid, text) to au
 grant execute on function public.set_membership_status(uuid, public.membership_status, text) to authenticated;
 grant execute on function public.log_document_access(uuid) to authenticated;
 grant execute on function public.my_membership_card() to authenticated;
-grant execute on function private.verify_member_card(text, text) to service_role;
+grant execute on function public.verify_member_card(text, text) to service_role;
+grant execute on function public.confirm_document_upload(uuid) to service_role;

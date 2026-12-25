@@ -142,6 +142,21 @@ begin
 end
 $$;
 
+-- Stands in for the web server after an upload: stores the file's object row and marks the
+-- document uploaded. Security definer, so tests can call it while acting as the applicant.
+create or replace function tests.store_document(document_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into storage.objects (bucket_id, name)
+  select 'member-documents', d.storage_path from public.member_documents d where d.id = store_document.document_id;
+  update public.member_documents d set uploaded_at = now() where d.id = store_document.document_id;
+end
+$$;
+
 -- Runs a count query as a signed-in user and returns the count, leaving the session as postgres.
 -- Lets one SELECT check many (user, table) pairs. Call it as postgres.
 create or replace function tests.count_as(label text, aal text, count_query text)

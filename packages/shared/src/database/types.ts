@@ -123,6 +123,7 @@ export type Database = {
           status: Database['public']['Enums']['document_status']
           storage_path: string
           updated_at: string
+          uploaded_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -140,6 +141,7 @@ export type Database = {
           status?: Database['public']['Enums']['document_status']
           storage_path: string
           updated_at?: string
+          uploaded_at?: string | null
         }
         Update: {
           application_id?: string | null
@@ -156,6 +158,7 @@ export type Database = {
           status?: Database['public']['Enums']['document_status']
           storage_path?: string
           updated_at?: string
+          uploaded_at?: string | null
         }
         Relationships: [
           {
@@ -835,6 +838,7 @@ export type Database = {
         Args: { approval_reason: string; request_id: string }
         Returns: undefined
       }
+      confirm_document_upload: { Args: { document_id: string }; Returns: undefined }
       create_staff_profile: {
         Args: { staff_designation: string; staff_full_name: string; target_user: string }
         Returns: undefined
@@ -950,6 +954,15 @@ export type Database = {
       update_my_profile: {
         Args: { new_display_name: string; new_locale: Database['public']['Enums']['locale_code'] }
         Returns: undefined
+      }
+      verify_member_card: {
+        Args: { card_token: string; client_key: string }
+        Returns: {
+          first_name: string
+          is_active: boolean
+          member_no: string
+          outcome: string
+        }[]
       }
     }
     Enums: {

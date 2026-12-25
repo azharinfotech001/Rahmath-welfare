@@ -3,7 +3,7 @@
 -- rejects. Status changes happen only through these functions, each leaves an event with its actor
 -- (and reason where one is required), and nobody acts on their own application.
 begin;
-select plan(50);
+select plan(54);
 
 select tests.create_user('applicant', '919000000101');
 select tests.create_user('second_applicant', '919000000102');
@@ -80,6 +80,12 @@ select lives_ok(
     current_setting('test.application')),
   'the applicant attaches an identity document');
 select throws_ok(
+  format($$select public.submit_membership_application(%L, 'draft-2026-12-25', 'en')$$,
+    current_setting('test.application')),
+  'P0001', 'A document upload did not finish. Remove it and upload it again',
+  'a document whose file was never stored blocks submission');
+select tests.store_document(current_setting('test.identity_doc')::uuid);
+select throws_ok(
   format($$select public.submit_membership_application(%L, 'draft-2026-01-01', 'en')$$,
     current_setting('test.application')),
   'P0001', 'The consent text has changed. Read it again and agree to the current version',
@@ -136,15 +142,24 @@ select throws_ok(format('select public.approve_membership_application(%L)', curr
 
 select throws_ok(format('select public.request_membership_information(%L, %L)', current_setting('test.application'), 'x'),
   'P0001', 'Give a reason of 3 to 1000 characters', 'asking for information needs a reason');
+select lives_ok(format('select public.review_member_document(%L, %L, null)', current_setting('test.identity_doc'), 'verified'),
+  'the officer verifies the identity document');
 select lives_ok(format('select public.request_membership_information(%L, %L)', current_setting('test.application'),
   'TEST please upload a clearer copy'), 'the officer asks for more information');
 
--- The applicant answers and resubmits; the reference stays.
+-- The applicant answers and resubmits; the reference stays. Changing the name sends the verified
+-- identity document back for review: it vouched for the old name.
 select tests.authenticate_as('applicant');
+select public.save_membership_application('TEST Applicant Corrected', date '1990-01-01', 'TEST street', 'Karimnagar',
+  '505001', 'TEST occupation', 'applicant@example.com');
+select is((select status::text from public.member_documents where id = current_setting('test.identity_doc')::uuid),
+  'pending', 'a change of name sends the verified identity document back for review');
 select lives_ok(
-  format($$select public.add_application_document(%L, 'address_proof', 'image/jpeg', 4096, repeat('e', 64))$$,
+  format($$select set_config('test.address_doc',
+    public.add_application_document(%L, 'address_proof', 'image/jpeg', 4096, repeat('e', 64))::text, true)$$,
     current_setting('test.application')),
   'the applicant adds a document after information was requested');
+select tests.store_document(current_setting('test.address_doc')::uuid);
 select set_config('test.reference',
   (select reference from public.membership_applications where id = current_setting('test.application')::uuid), true);
 select is(public.submit_membership_application(current_setting('test.application')::uuid, 'draft-2026-12-25', 'ur'),
@@ -152,7 +167,7 @@ select is(public.submit_membership_application(current_setting('test.application
 
 select tests.authenticate_as('officer', 'aal2');
 select lives_ok(format('select public.review_member_document(%L, %L, null)', current_setting('test.identity_doc'), 'verified'),
-  'the officer verifies the identity document');
+  'the officer verifies the identity document again');
 select throws_ok(format('select public.approve_membership_application(%L)', current_setting('test.application')),
   'P0001', 'Review every document before approving', 'approval waits until every document is reviewed');
 select lives_ok(
@@ -164,6 +179,11 @@ select matches(public.approve_membership_application(current_setting('test.appli
   '^RWS-M-[0-9]{6}$', 'approval issues a member ID in the RWS-M format');
 select throws_ok(format('select public.reject_membership_application(%L, %L)', current_setting('test.application'), 'TEST late'),
   'P0001', 'This application has already been decided', 'a decided application cannot be decided again');
+select tests.authenticate_as('applicant');
+select throws_ok(
+  $$select public.save_membership_application('TEST Again', date '1990-01-01', 'TEST street', 'Karimnagar',
+    '505001', 'TEST occupation', null)$$,
+  'P0001', 'You are already a member', 'a member cannot open a new application');
 
 reset role;
 select is((select ms.status::text || ' ' || (m.full_name = a.full_name)::text
@@ -201,6 +221,7 @@ select set_config('test.second',
 select set_config('test.second_doc',
   public.add_application_document(current_setting('test.second')::uuid, 'identity_proof', 'image/png', 512,
     repeat('f', 64))::text, true);
+select tests.store_document(current_setting('test.second_doc')::uuid);
 select public.submit_membership_application(current_setting('test.second')::uuid, 'draft-2026-12-25', 'en');
 select tests.authenticate_as('officer', 'aal2');
 select public.review_member_document(current_setting('test.second_doc')::uuid, 'verified', null);
@@ -221,6 +242,7 @@ select set_config('test.own',
 select set_config('test.own_doc',
   public.add_application_document(current_setting('test.own')::uuid, 'identity_proof', 'application/pdf', 900,
     repeat('0', 64))::text, true);
+select tests.store_document(current_setting('test.own_doc')::uuid);
 select public.submit_membership_application(current_setting('test.own')::uuid, 'draft-2026-12-25', 'en');
 select throws_ok(format('select public.start_membership_review(%L)', current_setting('test.own')),
   'P0001', 'You cannot act on your own application', 'an officer cannot review their own application');
