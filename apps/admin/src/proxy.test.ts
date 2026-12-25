@@ -47,6 +47,18 @@ describe('proxy', () => {
     expect(response.headers.get('x-middleware-request-content-security-policy')).toBe(policy)
   })
 
+  test('leaves a member document to its own stricter policy, still behind the session check', async () => {
+    session.current = { level: 'aal2', cookies: [], headers: {} }
+    const response = await get('/documents/0b7c6a64-3c1f-4d47-9a43-1f5b2d1e9c10')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-security-policy')).toBeNull()
+    expect(response.headers.get('x-middleware-request-content-security-policy')).toBeNull()
+
+    session.current = { level: 'aal1', cookies: [], headers: {} }
+    const refused = await get('/documents/0b7c6a64-3c1f-4d47-9a43-1f5b2d1e9c10')
+    expect(refused.status).toBe(303)
+  })
+
   test('uses a fresh nonce for every request', async () => {
     const first = nonceOf((await get('/sign-in')).headers.get('content-security-policy'))
     const second = nonceOf((await get('/sign-in')).headers.get('content-security-policy'))

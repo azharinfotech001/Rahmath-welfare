@@ -20,6 +20,7 @@ export default defineConfig({
         'src/i18n/locale.ts',
         'src/log.ts',
         'src/staff/directory.ts',
+        'src/membership/rules.ts',
         'src/app/mfa/state.ts',
         'src/app/auth/confirm/token.ts',
         'src/auth/assurance.ts',

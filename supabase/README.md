@@ -42,9 +42,11 @@ their link opens `/auth/confirm`, which must be listed in `auth.additional_redir
 `config.jsonc` (port 3001 for development, 3101 for the e2e tests). The email text is
 `templates/invite.html`. Restart the stack after changing either.
 
-`pnpm test:e2e:admin` builds the admin app and runs its Playwright journeys on port 3101. Its global
-setup deletes the demo super admin A's and the demo auditor's authenticators, so each run enrols new
-ones; any authenticator you set up for those two accounts by hand is removed.
+`pnpm test:e2e:admin` builds the admin app and the website and runs the admin Playwright journeys on
+port 3101, with the website on port 3100 and its member portal switched on. Its global setup deletes
+every demo staff authenticator, so each run enrols new ones; any authenticator you set up for a demo
+staff account by hand is removed. The membership journey registers test number 919000000004 from
+nothing, so run `pnpm db:reset` before each run.
 
 ## Migration conventions
 

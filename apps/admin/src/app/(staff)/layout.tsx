@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import { hasAnyRole, requireAal2, STAFF_DIRECTORY_ROLES } from '../../auth/staff.ts'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.tsx'
+import { canReadMembership } from '../../membership/rules.ts'
 import { SignOutButton } from '../../components/SignOutButton.tsx'
 import { StaffNav, type NavItem } from '../../components/StaffNav.tsx'
 
@@ -17,6 +18,12 @@ export default async function StaffLayout({ children }: Props) {
   const [{ staff }, t] = await Promise.all([requireAal2(), getTranslations('admin')])
   const hasAccess = staff !== null && staff.isActive
   const items: NavItem[] = [{ href: '/', label: t('shell.dashboard') }]
+  if (staff?.isActive && canReadMembership(staff)) {
+    items.push(
+      { href: '/applications', label: t('shell.applications') },
+      { href: '/members', label: t('shell.members') },
+    )
+  }
   if (hasAnyRole(staff, STAFF_DIRECTORY_ROLES)) {
     items.push(
       { href: '/staff', label: t('shell.staff') },

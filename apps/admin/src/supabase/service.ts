@@ -4,11 +4,14 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getEnvironment } from '../env.ts'
 
 /**
- * The service-role client. It bypasses RLS, so it is used for exactly one thing: sending a
- * staff invitation (Supabase Auth's admin API), and only after the caller has been checked as
- * an active super admin at aal2. The staff profile itself is then created as the caller, by
- * public.create_staff_profile(), which checks again. `server-only` stops this module from ever
- * being bundled for the browser.
+ * The service-role client. It bypasses RLS, so it is used for exactly two things, each only
+ * after the caller has been checked as the signed-in staff member at aal2:
+ * - sending a staff invitation (Supabase Auth's admin API), for an active super admin; the
+ *   staff profile is then created as the caller by public.create_staff_profile(), which checks
+ *   again;
+ * - reading a member document from storage, at the path public.log_document_access() returned
+ *   after recording the access as the caller (src/app/documents/[documentId]/route.ts).
+ * `server-only` stops this module from ever being bundled for the browser.
  */
 export function createServiceClient(): SupabaseClient<Database> {
   return createClient<Database>(getEnvironment().supabaseUrl, getServiceRoleKey(), {
@@ -24,7 +27,7 @@ export function getServiceRoleKey(): string {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) {
     throw new Error(
-      'SUPABASE_SERVICE_ROLE_KEY is required to invite staff. See apps/admin/.env.example.',
+      'SUPABASE_SERVICE_ROLE_KEY is required to invite staff and open member documents. See apps/admin/.env.example.',
     )
   }
   return key

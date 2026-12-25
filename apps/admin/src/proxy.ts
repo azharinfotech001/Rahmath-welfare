@@ -5,6 +5,12 @@ import { getEnvironment } from './env.ts'
 import { readSession } from './supabase/session.ts'
 
 /**
+ * Member documents (src/app/documents/[documentId]/route.ts) are uploaded files, not pages: the
+ * route sends its own stricter policy (`default-src 'none'`), which the page policy would replace.
+ */
+const OWN_POLICY_PATH = /^\/documents\/[^/]+$/
+
+/**
  * Every request: refresh the Supabase session, decide from its assurance level whether the
  * page may open (src/auth/access.ts), and attach a fresh CSP nonce. Pages check again on the
  * server and the database checks a third time, so this is never the only gate.
@@ -19,9 +25,12 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const session = await readSession(request, environment)
   const decision = decideAccess(request.nextUrl.pathname, session.level)
 
+  const keepsOwnPolicy = OWN_POLICY_PATH.test(request.nextUrl.pathname)
   let response: NextResponse
   if (decision.kind === 'redirect') {
     response = NextResponse.redirect(new URL(decision.location, request.url), 303)
+  } else if (keepsOwnPolicy) {
+    response = NextResponse.next()
   } else {
     const headers = new Headers(request.headers)
     headers.set('Content-Security-Policy', policy)
@@ -34,7 +43,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   for (const [name, value] of Object.entries(session.headers)) {
     response.headers.set(name, value)
   }
-  response.headers.set('Content-Security-Policy', policy)
+  if (decision.kind === 'redirect' || !keepsOwnPolicy) {
+    response.headers.set('Content-Security-Policy', policy)
+  }
   return response
 }
 

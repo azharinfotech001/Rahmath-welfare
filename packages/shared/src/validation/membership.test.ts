@@ -4,9 +4,13 @@ import {
   CONSENT_NOTICE_VERSION,
   MEMBERSHIP_MESSAGE_KEYS,
   TELANGANA_DISTRICTS,
+  applicationDecisionSchema,
   applicationDetailsSchema,
+  applicationIdSchema,
+  documentReviewSchema,
   isAdultOn,
   memberOtpSchema,
+  memberStatusSchema,
   membershipReasonSchema,
 } from './membership.ts'
 
@@ -133,5 +137,70 @@ describe('membershipReasonSchema', () => {
   it('refuses reasons that are too short or too long', () => {
     expect(membershipReasonSchema.safeParse('ab').success).toBe(false)
     expect(membershipReasonSchema.safeParse('x'.repeat(1001)).success).toBe(false)
+  })
+})
+
+const ID = '6f1c2b8e-4a1d-4c2b-9b0e-2f5d6a7c8e90'
+
+describe('officer forms', () => {
+  it('applicationIdSchema needs a uuid', () => {
+    expect(applicationIdSchema.parse({ applicationId: ID })).toEqual({ applicationId: ID })
+    const refused = applicationIdSchema.safeParse({ applicationId: 'abc' })
+    expect(refused.success).toBe(false)
+    expect(refused.error?.issues[0]?.message).toBe(MEMBERSHIP_MESSAGE_KEYS.invalidRequest)
+  })
+
+  it('applicationDecisionSchema needs a uuid and a tidied reason the applicant will read', () => {
+    expect(
+      applicationDecisionSchema.parse({ applicationId: ID, reason: ' Photo  unclear ' }),
+    ).toEqual({ applicationId: ID, reason: 'Photo unclear' })
+    const refused = applicationDecisionSchema.safeParse({ applicationId: ID, reason: 'no' })
+    expect(refused.error?.issues[0]).toMatchObject({
+      path: ['reason'],
+      message: MEMBERSHIP_MESSAGE_KEYS.reason,
+    })
+  })
+
+  it('documentReviewSchema verifies without a note, dropping any note typed', () => {
+    expect(
+      documentReviewSchema.parse({ documentId: ID, decision: 'verified', note: 'looks fine' }),
+    ).toEqual({ documentId: ID, decision: 'verified', note: null })
+    expect(documentReviewSchema.parse({ documentId: ID, decision: 'verified' })).toEqual({
+      documentId: ID,
+      decision: 'verified',
+      note: null,
+    })
+  })
+
+  it('documentReviewSchema needs a note to reject, because the applicant reads it', () => {
+    expect(
+      documentReviewSchema.parse({ documentId: ID, decision: 'rejected', note: ' Too  dark ' }),
+    ).toEqual({ documentId: ID, decision: 'rejected', note: 'Too dark' })
+    for (const note of [undefined, '', 'ab']) {
+      const refused = documentReviewSchema.safeParse({ documentId: ID, decision: 'rejected', note })
+      expect(refused.error?.issues[0]).toMatchObject({
+        path: ['note'],
+        message: MEMBERSHIP_MESSAGE_KEYS.reason,
+      })
+    }
+  })
+
+  it('documentReviewSchema refuses other decisions and bad ids', () => {
+    expect(documentReviewSchema.safeParse({ documentId: ID, decision: 'pending' }).success).toBe(
+      false,
+    )
+    expect(documentReviewSchema.safeParse({ documentId: 'x', decision: 'verified' }).success).toBe(
+      false,
+    )
+  })
+
+  it('memberStatusSchema suspends or reinstates with a reason', () => {
+    expect(
+      memberStatusSchema.parse({ memberId: ID, status: 'suspended', reason: 'Dues unpaid' }),
+    ).toEqual({ memberId: ID, status: 'suspended', reason: 'Dues unpaid' })
+    expect(
+      memberStatusSchema.safeParse({ memberId: ID, status: 'exited', reason: 'Left' }).success,
+    ).toBe(false)
+    expect(memberStatusSchema.safeParse({ memberId: ID, status: 'active' }).success).toBe(false)
   })
 })

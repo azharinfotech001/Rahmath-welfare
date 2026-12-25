@@ -61,6 +61,7 @@ export const MEMBERSHIP_MESSAGE_KEYS = {
   email: 'validation.membership.email',
   otp: 'validation.membership.otp',
   reason: 'validation.membership.reason',
+  invalidRequest: 'validation.membership.invalidRequest',
 } as const
 
 // Limits match the checks in private.check_application_details() and private.check_reason().
@@ -165,3 +166,48 @@ export const memberOtpSchema = z
 
 /** A reason the applicant or member will read: information requested, rejection, suspension. */
 export const membershipReasonSchema = textField(MEMBERSHIP_MESSAGE_KEYS.reason, REASON_LENGTH)
+
+// Officer forms ---------------------------------------------------------------------------------
+// Ids come from hidden fields, so a bad one means a tampered or stale form, not a typing error.
+
+const recordIdSchema = z.uuid({ error: MEMBERSHIP_MESSAGE_KEYS.invalidRequest })
+
+/** Taking an application into review, or approving it. */
+export const applicationIdSchema = z.object({ applicationId: recordIdSchema })
+
+/** Asking the applicant for more information, or rejecting: the applicant reads the reason. */
+export const applicationDecisionSchema = z.object({
+  applicationId: recordIdSchema,
+  reason: membershipReasonSchema,
+})
+
+/**
+ * Verifying or rejecting one document. Only a rejection keeps a note, because the applicant
+ * reads it (as public.review_member_document() stores it); a verification drops anything typed.
+ */
+export const documentReviewSchema = z
+  .object({
+    documentId: recordIdSchema,
+    decision: z.enum(['verified', 'rejected'], { error: MEMBERSHIP_MESSAGE_KEYS.invalidRequest }),
+    note: z.string().optional(),
+  })
+  .transform(({ documentId, decision, note }, context) => {
+    if (decision === 'verified') {
+      return { documentId, decision, note: null }
+    }
+    const checked = membershipReasonSchema.safeParse(note ?? '')
+    if (!checked.success) {
+      context.addIssue({ code: 'custom', path: ['note'], message: MEMBERSHIP_MESSAGE_KEYS.reason })
+      return z.NEVER
+    }
+    return { documentId, decision, note: checked.data }
+  })
+
+/** Suspending or reinstating a member; the member reads the reason. */
+export const memberStatusSchema = z.object({
+  memberId: recordIdSchema,
+  status: z.enum(['active', 'suspended'], { error: MEMBERSHIP_MESSAGE_KEYS.invalidRequest }),
+  reason: membershipReasonSchema,
+})
+
+export type DocumentReviewInput = z.output<typeof documentReviewSchema>

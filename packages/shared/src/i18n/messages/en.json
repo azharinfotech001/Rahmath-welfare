@@ -39,7 +39,8 @@
       "occupation": "Enter your occupation (2 to 120 characters).",
       "email": "Enter a valid email address, or leave it empty.",
       "otp": "Enter the six-digit code from the SMS.",
-      "reason": "Give a reason of 3 to 1000 characters."
+      "reason": "Give a reason of 3 to 1000 characters.",
+      "invalidRequest": "This form is out of date. Reload the page and try again."
     }
   },
   "nav": {
@@ -266,7 +267,9 @@
       "signOut": "Sign out",
       "signedInAs": "Signed in as {name}",
       "language": "Language",
-      "changeLanguage": "Change language"
+      "changeLanguage": "Change language",
+      "applications": "Applications",
+      "members": "Members"
     },
     "form": {
       "fixErrors": "Please correct the highlighted fields.",
@@ -431,6 +434,136 @@
       "title": "Something went wrong",
       "body": "This page could not be shown. Please try again.",
       "retry": "Try again"
+    },
+    "membership": {
+      "queueTitle": "Membership applications",
+      "queueIntro": "Applications sent by people who want to join. Open the oldest first.",
+      "filterLabel": "Show applications",
+      "filters": {
+        "open": "Waiting for a decision",
+        "decided": "Decided",
+        "all": "All sent applications"
+      },
+      "empty": {
+        "open": "No applications are waiting for a decision.",
+        "decided": "No applications have been decided yet.",
+        "all": "No applications have been sent yet."
+      },
+      "truncated": "Only the first {count} applications are shown.",
+      "forbidden": "Only membership officers, society admins, super admins and auditors can see membership records.",
+      "reference": "Reference",
+      "applicant": "Applicant",
+      "district": "District",
+      "status": "Status",
+      "submitted": "Sent on",
+      "applicationStatus": {
+        "draft": "Not sent",
+        "submitted": "Sent, not yet reviewed",
+        "under_review": "Under review",
+        "info_required": "Waiting for the applicant",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "withdrawn": "Withdrawn"
+      },
+      "applicationTitle": "Application",
+      "applicationNotFound": "There is no sent application with that link.",
+      "backToQueue": "Back to applications",
+      "ownApplication": "This is your own application. Another membership officer must review it.",
+      "readOnly": "You can read this application but not change it.",
+      "decisionReason": "Reason given to the applicant: {reason}",
+      "openMember": "Open the member record",
+      "detailsHeading": "Applicant's details",
+      "mobile": "Mobile number",
+      "dateOfBirth": "Date of birth",
+      "address": "Address",
+      "pinCode": "PIN code",
+      "occupation": "Occupation",
+      "email": "Email address",
+      "documentsHeading": "Documents",
+      "noDocuments": "The applicant has not uploaded any documents.",
+      "documentKind": {
+        "identity_proof": "Identity document",
+        "address_proof": "Proof of address",
+        "photo": "Photo of the applicant",
+        "other": "Other document"
+      },
+      "documentStatus": {
+        "pending": "Not checked yet",
+        "verified": "Verified",
+        "rejected": "Rejected"
+      },
+      "image": "Image",
+      "kilobytes": "{size} KB",
+      "reviewedBy": "by {name} on {date}",
+      "noteShown": "Note shown to the applicant: {note}",
+      "openDocument": "Open document",
+      "openDocumentHint": "(opens in a new tab; your access is recorded)",
+      "documentNote": "Note for the applicant",
+      "documentNoteHint": "Needed only to reject. The applicant reads it, so say what to upload instead.",
+      "verifyDocument": "Verify",
+      "rejectDocument": "Reject document",
+      "startReviewHeading": "Start the review",
+      "startReviewHint": "Tells the applicant that a membership officer is looking at the application.",
+      "startReview": "Start review",
+      "approveHeading": "Approve",
+      "approveHint": "Creates the member record, gives the next member ID and makes the membership card.",
+      "approve": "Approve application",
+      "approvalBlocker": {
+        "identity": "Verify an identity document before approving.",
+        "pending": "Verify or reject every document before approving."
+      },
+      "requestInfoHeading": "Ask the applicant for more information",
+      "requestInfo": "Send request",
+      "rejectHeading": "Reject the application",
+      "reject": "Reject application",
+      "applicantReadsReason": "Between 3 and 1000 characters. The applicant reads this, and it is kept in the audit log.",
+      "historyHeading": "History",
+      "noHistory": "Nothing has happened yet.",
+      "events": {
+        "submitted": "Application sent",
+        "review_started": "Review started",
+        "info_requested": "More information requested",
+        "approved": "Application approved",
+        "rejected": "Application rejected",
+        "suspended": "Membership suspended",
+        "reinstated": "Membership reinstated"
+      },
+      "reviewStarted": "The review has started.",
+      "infoRequested": "The request was sent to the applicant.",
+      "documentVerified": "The document is verified.",
+      "documentRejected": "The document is rejected. The applicant can see your note.",
+      "approved": "The application is approved. The member ID is {memberNo}.",
+      "rejected": "The application is rejected.",
+      "membersTitle": "Members",
+      "membersIntro": "Everyone whose application was approved.",
+      "membersTruncated": "Only the first {count} members are shown.",
+      "noMembers": "There are no members yet.",
+      "membersCaption": "Members by member ID",
+      "memberNo": "Member ID",
+      "name": "Name",
+      "membershipStatusLabel": "Membership",
+      "membershipStatus": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "exited": "Ended"
+      },
+      "noMembership": "No current membership",
+      "memberSince": "Member since",
+      "memberNotFound": "There is no member with that link.",
+      "backToMembers": "Back to members",
+      "since": "since {date}",
+      "statusReason": "Reason given to the member: {reason}",
+      "openApplication": "Open the application",
+      "memberReadOnly": "You can read this record but not change the membership.",
+      "suspendHeading": "Suspend the membership",
+      "suspendHint": "The membership card will show as not active until the membership is reinstated.",
+      "suspend": "Suspend membership",
+      "reinstateHeading": "Reinstate the membership",
+      "reinstateHint": "The membership card will show as active again.",
+      "reinstate": "Reinstate membership",
+      "memberReadsReason": "Between 3 and 1000 characters. The member reads this, and it is kept in the audit log.",
+      "suspended": "The membership is suspended.",
+      "reinstated": "The membership is reinstated."
     }
   },
   "portal": {
