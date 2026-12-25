@@ -9,8 +9,8 @@ Each phase appends a report here when it ends, in the format spec section 18 req
 | 0. ECC onboarding | phase-0-ecc-onboarding | done |
 | Planning (architecture, ADRs, plan) | phase-0-ecc-onboarding | done (approved 2026-12-24) |
 | 1. Brand and public website | phase-1-public-site | done (merged, PR #2) |
-| 2. Supabase schema, auth and RLS | phase-2-schema-auth-rls | awaiting review |
-| 3. Member registration and verification | phase-3-membership | not started |
+| 2. Supabase schema, auth and RLS | phase-2-schema-auth-rls | done (merged, PR #3) |
+| 3. Member registration and verification | phase-3-membership | awaiting review |
 | 4. Member portal and dashboard | phase-4-member-portal | not started |
 | 5. Savings / contribution management | phase-5-contributions | not started |
 | 6. Bila Sudi Qarz application and approval | phase-6-loan-applications | not started |
@@ -188,3 +188,81 @@ Tests against the local auth server showed the attack. Someone who signs up with
   - V5: the Supabase plan and region.
   - A production mail provider.
 - Before launch: the production redirect allowlist (T25), with every item in the threat model's launch checklist.
+
+## Phase 3: Member registration and verification (2026-12-25)
+
+**Implemented** (tasks 3.1–3.7, seven commits on `phase-3-membership`)
+- Registration (3.1): the member portal in `apps/web` (`/[locale]/portal`), behind `MEMBER_PORTAL_ENABLED`, which is off by default (ADR-0009).
+  - Signing in and registering are one step: a code sent by SMS to an Indian mobile number. Only the local test numbers work until an SMS provider exists (V2).
+  - The applicant enters their details, uploads documents and accepts the declaration, in English, Urdu (right to left) or Telugu.
+  - The declaration text is versioned (`draft-2026-12-25`) and marked pending legal review (L7). The form posts the version the applicant saw, and the server checks it against the current one, so a consent is never recorded against text the applicant was not shown.
+  - Each application gets a reference `RWS-A-YYYY-NNNNNN` when it is sent.
+  - The browser never calls Supabase. Sessions are in httpOnly cookies, and every form is a server action with zod validation; the database checks everything again.
+- Documents (3.2): JPEG, PNG or PDF, up to 5 MB, at least one identity document. The type is decided from the file's first bytes, never from its name or declared type. Files go to the private bucket through the server, and an upload counts only once the server has stored and confirmed it. No Aadhaar numbers are stored (S15).
+- Workflow (3.3): draft, submitted, under review, information required, approved, rejected; suspension and reinstatement on the membership. Every change goes through a security-definer function and is recorded in `membership_events`, with who acted and why.
+- Admin review (3.4): an applications queue and an application page in `apps/admin` for membership officers.
+  - Start a review, verify or reject each document with a note, ask for more information, approve, or reject with a reason. A member page suspends and reinstates.
+  - Documents open only through the admin app's `/documents/[id]` route. It checks aal2 and the role, records the opening in `document_access_log`, then streams the file under its own strict policy. There are no signed URLs. Documents of an application that was never sent cannot be opened.
+  - History names the staff member who acted, through `staff_names()`, because officers cannot read other staff profiles.
+- Member ID (3.5): `RWS-M-NNNNNN`, gapless, issued at approval (S8).
+- Card (3.6): an SVG and PNG card with a QR code that carries only a random 128-bit token. The public check page shows the member ID, the first name and whether the membership is active, nothing else (S14). It is rate-limited per client and says "not active" after suspension. Long names wrap and shrink instead of running under the QR code.
+- Notifications (3.7): received, information requested, approved and rejected are queued in `notification_outbox` (in-app). The portal does not list them yet (phase 4 dashboard); SMS and email wait for V2 and V3.
+- Abuse limits (threat model T29): before each code is sent or checked, and before each upload and save, the server asks `allow_portal_action()`. It counts per client, per number and client together, and per number or member, all as keyed hashes.
+
+**Found and fixed in review** (react, TypeScript, security and database reviewers)
+- Consent could be recorded against a newer declaration than the one shown. The posted version is now checked.
+- "Remove" was offered on verified documents. It is now hidden, and removing asks for confirmation.
+- The admin proxy replaced the document route's strict CSP with the page CSP. The route now keeps its own.
+- Decision confirmations disappeared when the page changed. The page now reloads with an allowlisted `?outcome=`, shown only while the record is still in that state.
+- Sign-in codes shared Supabase Auth's per-address limit, so one person could lock everyone out or spend the SMS quota. App-side limits now run first. A second review found that a client over its limit still used up the numbers it named, and that plain hashes of phone numbers can be reversed; the client is now counted first, codes are also counted per number and client, and keys are HMACs with `RATE_LIMIT_SECRET`.
+- Officers could not see colleagues' names in History.
+- Forms lost the typed mobile number or document type after an error. Focus now moves to the first error or to the confirmation.
+
+**Decisions and deviations to review**
+- The number formats `RWS-M-NNNNNN` and `RWS-A-YYYY-NNNNNN` (S8) are constants in the numbering functions, not organization settings, although the chosen option said "stored as settings". Changing them before launch is a one-line migration; staff cannot change them at run time.
+- The answer "ignore" (consent text and SMS) was read as: draft consent text, versioned and marked pending legal review; OTP with local test numbers only; the portal off by default.
+- Plan tasks 3.2 and 3.4 said signed URLs. Instead, uploads go through the server and staff read files through a logged route (ADR-0009), so no link to an identity document can outlive a revoked role.
+- The card is SVG and PNG, not PDF. A PDF with Urdu and Telugu text shaping waits for decision T3.
+- The rate-limit numbers (T29) are technical safeguards chosen by the developer, not society policy. They can be changed in one migration.
+- ADR-0009 is still marked proposed.
+
+**Migrations** (3): `membership_workflow`, `membership_review_fixes` and `portal_action_limits`.
+
+**Security policies**
+- Applicants read and change only their own application, documents and consents, and change them only while the application is a draft or needs information.
+- Staff read applications and documents only as super admin, society admin, membership officer or auditor, at aal2. No one reads the bucket directly; staff open files only through the logged function.
+- `document_access_log` and `membership_events` are append-only.
+- The card check and the portal limits can be called by the service role only. Their counters hold keyed hashes, never phone numbers or addresses.
+- Review functions refuse an officer's own application (same account). A second account is still open (S19, T28).
+- New server secret: `RATE_LIMIT_SECRET` (in `apps/web/.env.example`). Without it, sign-in, uploads, saves and card checks refuse.
+
+**Unfinished integrations**
+- SMS (V2): blocked. Only the local test numbers can sign in.
+- CAPTCHA (V8): blocked until the society chooses a provider. The app-side limits do not stop direct calls to Supabase Auth with the publishable key.
+- Email (V3) for notifications: not started.
+
+**Tests run** (all passing on the final commit)
+- pgTAP: 21 files, 487 tests, including `041` (workflow), `042` (documents and card), `043` (review fixes) and `044` (portal limits).
+- Unit tests (Vitest): money 64, ui-web 21, shared 253, web 334, admin 204.
+- Admin e2e (Playwright, 13 tests, axe WCAG 2.2 AA on each staff screen). The Phase 3 journey crosses both apps:
+  - The applicant signs in with a code. A renamed program and an oversized file are refused, a PDF is uploaded, consent is required, and a reference is issued.
+  - The officer opens the document through the logged route (its strict headers are checked; signed out, the same address goes to sign-in).
+  - The officer asks for more information; the applicant answers and sends again; the officer verifies the document and approves. The member ID is issued, and History names the officer.
+  - The card image renders, and the QR check shows the first name only.
+  - Suspension shows "not active"; reinstatement shows "active".
+- Website e2e: 290 tests.
+- format:check, lint, typecheck, `pnpm audit --audit-level=high` (no known vulnerabilities), db:lint (clean) and db:types (committed).
+
+**Known gaps** (not blocking review)
+- No admin screen for the document access log yet; auditors read it in the database.
+- A file that is stored but never confirmed (the server failed between storing and confirming) stays in the bucket. A clean-up job is owed.
+- No e2e yet for rejecting a document or an application.
+- Staff-only internal notes are owed (T18, phase 4).
+- The Urdu and Telugu strings and the district names are drafts (S12).
+- The admin e2e needs a fresh `pnpm db:reset` before each run (the test applicant can join once).
+
+**Blockers for go-live (not for the build)**
+- L7: lawful consent text, privacy notice and retention periods.
+- S19: how to stop an officer approving their own application from a second account.
+- V2 (SMS), V8 (CAPTCHA), and V4 (hosting, which decides whether `x-forwarded-for` can be trusted).
+- Every new item in the threat model's launch checklist: hosted Auth limits, `RATE_LIMIT_SECRET`, and a daily SMS cap with the SMS provider.
