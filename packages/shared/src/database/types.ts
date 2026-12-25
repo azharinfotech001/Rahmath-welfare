@@ -832,6 +832,10 @@ export type Database = {
         }
         Returns: string
       }
+      allow_portal_action: {
+        Args: { action: string; client_key: string; subject_key: string }
+        Returns: boolean
+      }
       approve_membership_application: { Args: { application_id: string }; Returns: string }
       approve_setting_change: { Args: { reason: string; request_id: string }; Returns: undefined }
       approve_super_admin_change: {
@@ -941,6 +945,13 @@ export type Database = {
       set_staff_active: {
         Args: { change_reason: string; make_active: boolean; target_user: string }
         Returns: undefined
+      }
+      staff_names: {
+        Args: { user_ids: string[] }
+        Returns: {
+          full_name: string
+          user_id: string
+        }[]
       }
       start_membership_review: { Args: { application_id: string }; Returns: undefined }
       submit_membership_application: {
